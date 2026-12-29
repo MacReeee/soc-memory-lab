@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>记忆服务最小可用架构图</title>
+<style>
+:root{
+  --bg:#eef1f5; --panel:#ffffff; --panel2:#f6f8fb; --ink:#16202e; --muted:#5b6b7d;
+  --line:#c9d4e2; --accent:#0b62c4; --accent-soft:#e1edfb; --ok:#0e7a4d; --ok-soft:#dff2e8;
+  --warn:#9a5b00; --warn-soft:#fbeecd; --bad:#b3261e; --bad-soft:#fbe3e1;
+  --violet:#5b3ea8; --violet-soft:#e9e2f8; --code-bg:#101c2a; --code-ink:#d7e6f5;
+  --grid:rgba(11,98,196,.07);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0c1219; --panel:#141e29; --panel2:#182433; --ink:#e6eef7; --muted:#9db0c4;
+    --line:#2c3d52; --accent:#5ea8f5; --accent-soft:#17334f; --ok:#4cc38a; --ok-soft:#123527;
+    --warn:#e5a83b; --warn-soft:#3a2c10; --bad:#f08a84; --bad-soft:#3d1a18;
+    --violet:#b79df2; --violet-soft:#2a2145; --code-bg:#0a0f16; --code-ink:#cfe2f2;
+    --grid:rgba(94,168,245,.08);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+  line-height:1.65;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 16px 64px}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.25;margin:8px 0 10px;letter-spacing:.01em}
+h2{font-size:clamp(20px,3.4vw,27px);margin:0 0 6px;line-height:1.35}
+h3{font-size:16px;margin:0 0 4px}
+p{margin:6px 0}
+.muted{color:var(--muted)} .small{font-size:13px}
+code,.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.92em}
+section{margin-top:44px}
+.sec-head{border-top:3px solid var(--ink);padding-top:14px;margin-bottom:16px}
+.fig-no{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--accent);font-weight:700;letter-spacing:.12em}
+.lede{font-size:16.5px;max-width:48em}
+.thesis{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:26px 26px}
+.thesis .big{font-size:clamp(19px,3.6vw,25px);font-weight:700;line-height:1.45;margin:4px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{border:1px solid var(--line);background:var(--panel2);border-radius:999px;padding:5px 12px;font-size:13px}
+.chip b{color:var(--accent)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+nav.toc a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--panel);
+  border-radius:999px;padding:8px 14px;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+nav.toc a:hover{border-color:var(--accent);color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:1fr}}
+.box{border:1.5px solid var(--line);background:var(--panel2);border-radius:12px;padding:12px 14px}
+.box.accent{border-color:var(--accent);background:var(--accent-soft)}
+.box.ok{border-color:var(--ok);background:var(--ok-soft)}
+.box.warn{border-color:var(--warn);background:var(--warn-soft)}
+.box.bad{border-color:var(--bad);background:var(--bad-soft)}
+.box.violet{border-color:var(--violet);background:var(--violet-soft)}
+.box.dashed{border-style:dashed;background:transparent}
+.box h3{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tag{font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px;letter-spacing:.04em;white-space:nowrap}
+.tag.must{background:var(--ok);color:#fff}
+.tag.later{background:transparent;border:1px dashed var(--muted);color:var(--muted)}
+.tag.xb{background:var(--violet);color:#fff}
+.tag.p0{background:var(--bad);color:#fff}
+.tag.warn{background:var(--warn);color:#fff}
+@media (prefers-color-scheme: dark){.tag.must,.tag.xb,.tag.p0,.tag.warn{color:#0c1219}}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;font-size:18px;padding:2px 0;text-align:center}
+.arrow span{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
+.flow{display:flex;flex-direction:column}
+.cols{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:8px;align-items:stretch}
+.cols .arrow{padding:0 2px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.cols .arrow{transform:rotate(90deg);padding:4px 0}}
+ul.tight{margin:6px 0;padding-left:18px}
+ul.tight li{margin:3px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin-top:8px}
+.kv dt{color:var(--muted);white-space:nowrap}.kv dd{margin:0}
+.step{display:grid;grid-template-columns:40px 1fr;gap:12px;position:relative;padding-bottom:18px}
+.step::before{content:"";position:absolute;left:19px;top:42px;bottom:0;width:2px;background:var(--line)}
+.step:last-child::before{display:none}
+.step .n{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;
+  display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;z-index:1}
+@media (prefers-color-scheme: dark){.step .n{color:#0c1219}}
+.step .body{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.phase{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent)}
+.layer{display:grid;grid-template-columns:64px 1fr;gap:14px;padding-bottom:20px;position:relative}
+.layer::before{content:"";position:absolute;left:31px;top:66px;bottom:0;width:2px;background:var(--line)}
+.layer:last-child::before{display:none}
+.layer .badge{width:64px;height:64px;border-radius:16px;background:var(--panel);border:2px solid var(--line);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.layer .badge b{font-size:19px;line-height:1}
+.layer .badge span{font-size:10px;color:var(--muted)}
+.layer.now .badge{border-color:var(--ok);background:var(--ok-soft)}
+.layer .body{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.layer.now .body{border-color:var(--ok)}
+.iface{display:inline-block;font-size:12.5px;border-radius:8px;padding:2px 9px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.iface.same{background:var(--ok-soft);color:var(--ok)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:none;background:var(--panel2);font-size:13px;color:var(--muted)}
+@media(max-width:760px){
+  table,thead,tbody,tr,td{display:block;width:100%}
+  thead{display:none}
+  tr{border-top:2px solid var(--line);padding:8px 0}
+  tr:first-child{border-top:none}
+  td{border-top:none;padding:4px 12px}
+  td::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.06em}
+  td:first-child::before{display:none}
+  td:first-child{font-weight:700;font-size:15px}
+}
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:14px;overflow-x:auto;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.6;margin:0;white-space:pre-wrap;word-break:break-word}
+.callout{border-left:4px solid var(--warn);background:var(--warn-soft);border-radius:0 12px 12px 0;padding:12px 16px;margin:14px 0}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout.info{border-color:var(--accent);background:var(--accent-soft)}
+button.copy{background:var(--accent);color:#fff;border:none;border-radius:10px;padding:10px 18px;
+  font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+@media (prefers-color-scheme: dark){button.copy{color:#0c1219}}
+button.copy:active{opacity:.8}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:10px 0}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.tree{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.key{font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:3px 8px}
+.key b{color:var(--accent)}
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font-size:14px}
+.chain .node{border:1.5px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;font-weight:600}
+.chain .node.accent{border-color:var(--accent);background:var(--accent-soft)}
+.chain .node.ok{border-color:var(--ok);background:var(--ok-soft)}
+.chain .arr{color:var(--accent);font-weight:700}
+footer{margin-top:52px;border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="fig-no">MiSOC AGENT · 记忆层 · 思考记录（2026-12-29 修订）</div>
+  <h1>记忆服务最小可用架构图</h1>
+  <p class="lede">这一版不再从产品清单出发，而是把我们自己的思考链记下来：<strong>最小系统的本质是什么 → 第一版拍脑袋的原型长什么样 → 它有什么问题 → 围绕这些不足，往哪个方向补强。</strong>成熟产品和 xBrain 只作为补强阶段的参考，不作为起点。</p>
+  <div class="thesis">
+    <div class="fig-no">这一轮最重要的思想转变</div>
+    <p class="big">不管用树还是数据库，本质都是知识的索引。经验本体只存一份，索引可以有很多把钥匙。</p>
+    <p>知识库要解决的不是「存」，是高精调查时能拿到某个实例的过往经验。存很容易，难的是<strong>找得到、找得准、找得起</strong>——所以设计对象不是存储形态，而是索引结构：用什么钥匙能打开这条经验、钥匙怎么维护、维护成本多大。树、关系表、倒排、向量、图，都只是不同的索引选择，没有哪一种天然是「记忆本身」。</p>
+    <div class="chips">
+      <span class="chip"><b>2</b> 个接口 remember / recall</span>
+      <span class="chip"><b>1</b> 份经验本体</span>
+      <span class="chip"><b>多把</b> 索引钥匙</span>
+      <span class="chip">召回：精确 → 模糊</span>
+      <span class="chip">实现：Go 或 TS（不用 Python）</span>
+      <span class="chip">单租户自用</span>
+    </div>
+  </div>
+  <nav class="toc" aria-label="目录">
+    <a href="#essence">1 · 本质</a>
+    <a href="#prototype">2 · 拍脑袋原型</a>
+    <a href="#weakness">3 · 它的弱点</a>
+    <a href="#v0">4 · 真正的最小版 v0</a>
+    <a href="#roadmap">5 · 补强路线</a>
+    <a href="#vendors">6 · 厂商架构放哪</a>
+    <a href="#eval">7 · 怎么验证</a>
+    <a href="#open">待拍板</a>
+  </nav>
+</header>
+
+<!-- ============ 1 ESSENCE ============ -->
+<section id="essence">
+  <div class="sec-head">
+    <div class="fig-no">01 · 第一性原理</div>
+    <h2>最小系统的本质：一张两列表</h2>
+    <p class="muted">从需求出发，不从技术出发。我们要做知识库，本质是希望在高精调查时拿到某些实例过往的经验。那么一个数据库就够了，就两列：</p>
+  </div>
+
+  <div class="chain" aria-label="本质链路">
+    <span class="node">调查中遇到一个实例</span><span class="arr">→</span>
+    <span class="node accent mono">recall(实例)</span><span class="arr">→</span>
+    <span class="node ok">返回它过往的经验</span><span class="arr">→</span>
+    <span class="node">辅助研判，不重复干活</span>
+  </div>
+
+  <table>
+    <thead><tr><th>实例（钥匙）</th><th>经验（本体）</th></tr></thead>
+    <tbody>
+      <tr><td data-l="实例">IP 10.20.3.41</td><td data-l="经验">业务拨测脚本，周期性触发扫描类告警，判误报；加白需走审批</td></tr>
+      <tr><td data-l="实例">主机 ws-finance-07</td><td data-l="经验">财务区终端，装有 XX 报表插件，会注入浏览器进程，属正常行为</td></tr>
+      <tr><td data-l="实例">规则 hids:proc-injection</td><td data-l="经验">这条规则在办公区误报率高，先看目标进程签名再下结论</td></tr>
+    </tbody>
+  </table>
+  <p class="small muted">示例为示意。这一张表就是最小系统的全部：写入是往表里加行，召回是按第一列查第二列。其它一切——文件树、摘要、embedding、图谱、画像——都是后来为了「查得更好」长出来的索引手段，不是记忆本身。</p>
+
+  <h3 style="margin:22px 0 8px">顺着这个本质，三个推论</h3>
+  <div class="grid3">
+    <div class="box accent">
+      <h3>推论一：选的是索引，不是存储</h3>
+      <p class="small">既然本质是索引，问题就变成：为多亲性的知识选什么索引结构。树、倒排表、向量、图都只是候选，要按召回效果和<strong>维护成本</strong>一起评判，而不是谁听起来更「像记忆」。</p>
+    </div>
+    <div class="box warn">
+      <h3>推论二：知识有多亲性，树先天吃亏</h3>
+      <p class="small">一条经验同时属于某个 IP、某台主机、某条规则、某种手法、某个业务。树是单亲结构：只能选一个父亲放，要么复制多份（改一处漏一处），要么其它路径永远找不到它。<strong>树不适合当主索引</strong>，最多是派生出来的一种浏览视图。</p>
+    </div>
+    <div class="box ok">
+      <h3>推论三：本体一份，钥匙多把</h3>
+      <p class="small">经验只存一份；实体、概念、标签、向量都是指向它的不同钥匙。新增一种召回方式 = 多配一把钥匙，不动本体、不动接口。召回顺序<strong>从精确到模糊</strong>：先实体精确命中，再词法，最后语义。</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h3>多亲性长什么样：一条经验，多把钥匙</h3>
+    <p class="small">同一条「财务区终端插件注入浏览器进程属正常行为」的经验，应该能被下面任意一把钥匙打开。放进文件树，它只能挂在一个目录下；放进倒排索引，挂几把钥匙就是几行记录。</p>
+    <div class="keys">
+      <span class="key"><b>host:</b>ws-finance-07</span>
+      <span class="key"><b>ip:</b>10.20.3.41</span>
+      <span class="key"><b>rule:</b>hids:proc-injection</span>
+      <span class="key"><b>technique:</b>进程注入</span>
+      <span class="key"><b>business:</b>财务报表</span>
+      <span class="key"><b>verdict:</b>false_positive</span>
+    </div>
+    <p class="small muted">这就是后面 v0 的核心设计：<code>memories</code> 存本体，<code>memory_keys</code> 存钥匙，一对多。拍脑袋原型里的文件树，本质上是在用目录层级手工维护一种单亲索引——能用，但贵且别扭，见下一节。</p>
+  </div>
+</section>
+
+<!-- ============ 2 PROTOTYPE ============ -->
+<section id="prototype">
+  <div class="sec-head">
+    <div class="fig-no">02 · 第一版拍脑袋原型</div>
+    <h2>数据库 + 文件系统：树做路由，摘要做路标，数据库做直达</h2>
+    <p class="muted">这是我们第一版拍脑袋想出来的形态（类似 OpenViking 的思路）。先如实记下它，再谈问题——它不是错的，它是一个能跑的基础记忆系统，只是维护成本藏在细节里。</p>
+  </div>
+
+  <div class="grid2" style="align-items:start">
+    <div class="panel">
+      <h3>文件树：大概念 → 精确概念 → 叶节点</h3>
+      <div class="tree">memory/
+├─ 网络行为/            ← abstract: 扫描、拨测、异常外联…
+│  ├─ 扫描类/           ← abstract: 拨测脚本、资产测绘…
+│  │  ├─ 10.20.3.41.md  ← 叶节点：实体 + 经验本身
+│  │  └─ …
+│  └─ 外联类/ …
+├─ 主机行为/            ← abstract: 注入、提权、持久化…
+│  └─ 进程注入/
+│     └─ ws-finance-07.md
+└─ 账号行为/ …</div>
+      <ul class="tight small" style="margin-top:10px">
+        <li><strong>层级</strong>表达大概念到精确概念的路由；</li>
+        <li>每层一份 <strong>abstract 摘要</strong>，供模型快速判断「值不值得往下走」；</li>
+        <li><strong>叶节点</strong>是实体和经验本身。</li>
+      </ul>
+    </div>
+    <div>
+      <div class="box">
+        <h3>remember 怎么存</h3>
+        <ul class="tight small">
+          <li>输入是自然语言，先要提取实体和对应经验——交给 LLM 做；</li>
+          <li>模型调用 <code>remember</code> 时，同时给出<strong>存放位置/层级、实体、经验</strong>；</li>
+          <li>顺带判断每一层的 abstract 是否需要修改；</li>
+          <li>经验在文件系统存一份，数据库里再存一份索引（实体 → 位置）。</li>
+        </ul>
+      </div>
+      <div class="box" style="margin-top:12px">
+        <h3>recall 怎么查（两条路）</h3>
+        <ul class="tight small">
+          <li><strong>直达：</strong>已知实体（如某个 IP）→ 查数据库索引，直接拿到经验；</li>
+          <li><strong>逛树：</strong>不确定时，模型先看几个大概念的摘要，选一个往下打开，重复这个步骤，直到找到叶节点的经验，或者确认没有。</li>
+        </ul>
+      </div>
+      <div class="callout ok" style="margin-bottom:0"><strong>它为什么吸引人：</strong>人能直接看懂、能手工改；摘要省上下文，模型不用一次吞下全部记忆；层级路由符合人找东西的直觉。作为「基础记忆系统」，它成立。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3 WEAKNESS ============ -->
+<section id="weakness">
+  <div class="sec-head">
+    <div class="fig-no">03 · 找弱点</div>
+    <h2>原型的问题，就是补强的方向</h2>
+    <p class="muted">系统简陋不要紧，关键是先确认它是一个基础系统，再顺着弱点迭代。下面每一条弱点，后面都对应一个补强版本——弱点清单即发展路线。</p>
+  </div>
+
+  <table>
+    <thead><tr><th>弱点</th><th>具体症状</th><th>根源</th><th>补强方向</th></tr></thead>
+    <tbody>
+      <tr>
+        <td data-l="">精确匹配太脆</td>
+        <td data-l="症状">IP 改一位、域名换个子域、账号大小写不同，就查不到；同实体不同写法各存一份</td>
+        <td data-l="根源">钥匙只有「原样字符串」一种，没有归一化和别名</td>
+        <td data-l="方向">归一化 + 别名合并 + trigram 模糊匹配；再加 embedding 语义通道（v1）</td>
+      </tr>
+      <tr>
+        <td data-l="">树是单亲的</td>
+        <td data-l="症状">一条经验该挂 IP 下、主机下还是规则下？选一个，其它路径找不到；复制多份又会不一致</td>
+        <td data-l="根源">知识多亲，树单亲，结构不匹配</td>
+        <td data-l="方向">主索引换成倒排钥匙表（一对多）；树降级为派生视图（v0 / v2）</td>
+      </tr>
+      <tr>
+        <td data-l="">摘要维护贵且易过期</td>
+        <td data-l="症状">每写一条都要判断各层 abstract 改不改；漏改则路标指错路，改勤了 LLM 成本和延迟都上去</td>
+        <td data-l="根源">把索引维护压在每次写入的同步路径上，且靠模型自觉</td>
+        <td data-l="方向">摘要改为离线派生、可重建；写入只存本体和钥匙（v2）</td>
+      </tr>
+      <tr>
+        <td data-l="">双写一致性</td>
+        <td data-l="症状">经验在文件系统一份、数据库一份索引（甚至一份副本），改一处漏一处，两边对不上时以谁为准</td>
+        <td data-l="根源">本体存了两份，没有单一事实源</td>
+        <td data-l="方向">本体只存一份，其余全是可重建的索引（v0）</td>
+      </tr>
+      <tr>
+        <td data-l="">写入靠模型自觉</td>
+        <td data-l="症状">调查复杂、上下文快满时，模型忘了 remember，或抽取实体抽错、层级放错、写得敷衍</td>
+        <td data-l="根源">提取、归类、摘要全压在模型一次调用里，无服务端兜底</td>
+        <td data-l="方向">结构化 schema + 服务端校验/去重 + 收尾检查；LLM 抽取只做异步增强（v0 / v3）</td>
+      </tr>
+      <tr>
+        <td data-l="">逛树召回不稳定</td>
+        <td data-l="症状">多轮打开目录，轮次和延迟不可控；走错分支就整条错过；没有排序和置信度，模型不知道哪条更可信</td>
+        <td data-l="根源">路由决策全靠模型临场判断，无确定性通道兜底</td>
+        <td data-l="方向">确定性精确通道置顶 + 多通道融合排序 + 匹配原因标注（v0 / v1）</td>
+      </tr>
+      <tr>
+        <td data-l="">冲突与过期无处安放</td>
+        <td data-l="症状">同一 IP 先判误报后判真阳，两条经验并存，召回时全塞给模型；业务下线了，旧经验还在误导</td>
+        <td data-l="根源">没有来源分级、可信度、有效期和冲突呈现</td>
+        <td data-l="方向">provenance + 冲突降置信显式提示 + 过期/审批（v3）</td>
+      </tr>
+      <tr>
+        <td data-l="">投毒面</td>
+        <td data-l="症状">日志原文被写进经验、摘要被污染，之后每次调查都被当事实引用</td>
+        <td data-l="根源">写入无门槛，派生层被当权威层</td>
+        <td data-l="方向">日志不直写权威层、来源分级、画像等派生数据可重建（v3 / v4）</td>
+      </tr>
+      <tr>
+        <td data-l="">不知道效果好不好</td>
+        <td data-l="症状">加了 embedding、改了分层，召回到底变好还是变差，全凭感觉</td>
+        <td data-l="根源">没有评测集，补强没有标尺</td>
+        <td data-l="方向">合成评测集先行，每版跑同一套（见第 7 节）</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="callout"><strong>注意区分两类弱点：</strong>「精确匹配太脆」「冲突无处安放」是<strong>能力缺失</strong>，靠加通道、加治理补；「单亲树」「双写」「摘要同步维护」是<strong>结构选择</strong>的问题，越往后改越贵。所以 v0 先把结构选对（本体一份 + 倒排钥匙），能力一层层加。</div>
+</section>
+
+<!-- ============ 4 V0 ============ -->
+<section id="v0">
+  <div class="sec-head">
+    <div class="fig-no">04 · 真正的最小版</div>
+    <h2>v0：把原型再剥一层——一个很容易实现的版本</h2>
+    <p class="muted">最小系统应该是一个很容易实现的版本：几百行代码、一个数据库、两个接口。文件树和摘要先拿掉（它们是 v2 的派生视图），LLM 抽取先拿掉（调用方给什么存什么），embedding 先拿掉（v1 再加）。剩下的就是本质本身。</p>
+  </div>
+
+  <div class="cols">
+    <div class="flow">
+      <div class="box accent">
+        <h3>接口层 <span class="tag must">v0</span></h3>
+        <ul class="tight small">
+          <li><code>remember(keys, experience, provenance)</code></li>
+          <li><code>recall(keys, intent?)</code> → 经验列表（带匹配原因）</li>
+        </ul>
+        <p class="small muted">只有两个业务动词。forget 不进主接口，管理员按 ID 归档即可。接口从第一天定型，之后只增不改。</p>
+      </div>
+      <div class="arrow">↓<span>结构化入参，不做 LLM 抽取</span></div>
+      <div class="box">
+        <h3>校验与去重 <span class="tag must">v0</span></h3>
+        <ul class="tight small">
+          <li>schema 校验：钥匙、经验、来源必填，缺了拒绝并说明缺什么</li>
+          <li>幂等键防重复写，规范化哈希精确去重</li>
+          <li>只追加写入，纠错 = 追加新条并关联旧 ID</li>
+        </ul>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flow">
+      <div class="box ok">
+        <h3>PostgreSQL，两张表 <span class="tag must">v0</span></h3>
+        <p class="small"><strong>memories</strong>（经验本体，只存一份）</p>
+        <ul class="tight small">
+          <li>id / 幂等键 / 经验正文 / 结论 / 处置</li>
+          <li>来源 provenance + 可信度 + 时间</li>
+        </ul>
+        <p class="small"><strong>memory_keys</strong>（索引钥匙，一对多）</p>
+        <ul class="tight small">
+          <li>memory_id / 钥匙类型 / 钥匙值</li>
+          <li>(类型, 值) 索引支撑精确召回</li>
+        </ul>
+        <p class="small muted">没有文件系统、没有图库、没有对象存储。多亲性由一对多天然解决：一条经验挂几把钥匙就是几行。</p>
+      </div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="flow">
+      <div class="box dashed">
+        <h3>明确不做（以后再加）</h3>
+        <ul class="tight small">
+          <li>文件树与 abstract 摘要 → v2 派生视图</li>
+          <li>embedding / 模糊匹配 → v1</li>
+          <li>LLM 抽取与自动归类 → 异步增强</li>
+          <li>实体画像 / 关系图 → v4</li>
+          <li>合并治理 consolidation → v5</li>
+          <li>reranker → 排序成瓶颈时</li>
+        </ul>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="box">
+        <h3>召回语义 <span class="tag must">v0</span></h3>
+        <p class="small">按钥匙精确命中，多把钥匙命中的排前面；每条标注「为什么匹配上」。查不到就明确返回空，不凑数。读路径 fail-open：记忆挂了调查照常；写入不许静默丢失。</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2" style="margin-top:14px;align-items:start">
+    <div>
+      <h3 style="margin-bottom:8px">表结构草案</h3>
+      <pre>memories(
+  id, idempotency_key UNIQUE,
+  experience TEXT,        -- 经验本体
+  verdict, actions,
+  source, confidence,     -- provenance
+  created_at
+)
+memory_keys(
+  memory_id, key_type,    -- ip/host/rule/…
+  key_value,
+  INDEX(key_type, key_value)
+)</pre>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px">接口草案</h3>
+      <pre>remember({
+  keys: [{type:"ip",   value:"10.20.3.41"},
+         {type:"host", value:"ws-finance-07"},
+         {type:"rule", value:"hids:proc-injection"}],
+  experience: "业务拨测脚本，判误报…",
+  provenance: {source:"analyst", confidence:"high"}
+}) → { id, dedup }
+
+recall({ keys: [{type:"ip", value:"10.20.3.41"}] })
+→ [{ id, experience, match:"key_exact:ip",
+     source, confidence, at }]</pre>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <h3>实现语言：Go 或 TS，不必 Python</h3>
+    <p class="small">之前提 Python 是为了和 xBrain 同栈、方便搬代码。但这个项目是学习型重写，<strong>要搬的是设计思想，不是代码</strong>；用不熟的语言只会拖慢迭代。语言不影响上面的架构，Go 和 TS 都能实现，选熟悉的：</p>
+    <div class="grid2" style="margin-top:10px">
+      <div class="box ok">
+        <h3>Go <span class="tag must">倾向</span></h3>
+        <ul class="tight small">
+          <li>单二进制部署，适合做长期跑的服务；并发处理告警量级写入没压力</li>
+          <li>pgx 驱动成熟，类型系统能把 schema 校验写扎实</li>
+          <li>以后真要往 MiSOC 侧靠，服务形态也更贴</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>TypeScript <span class="tag later">可选</span></h3>
+        <ul class="tight small">
+          <li>LLM / Agent 生态的 SDK 和工具链更顺手，实验迭代快</li>
+          <li>和模型侧的工具 schema（JSON）天然同构</li>
+          <li>代价：运行时和依赖更重，部署不如单二进制干净</li>
+        </ul>
+      </div>
+    </div>
+    <p class="small muted">建议：服务本体用 Go；评测脚本、合成数据生成这类一次性工具用什么顺手用什么。最终拍板见文末。</p>
+  </div>
+</section>
+
+<!-- ============ 5 ROADMAP ============ -->
+<section id="roadmap">
+  <div class="sec-head">
+    <div class="fig-no">05 · 补强路线</div>
+    <h2>每一版只解决一个弱点，接口始终不变</h2>
+    <p class="muted">判断要不要做下一版，看痛点指标不看日历。补强全部长在接口背后：多一种钥匙、多一条召回通道、多一层派生数据，调用方无感。</p>
+  </div>
+
+  <div class="layer now"><div class="badge"><b>v0</b><span>最小版</span></div><div class="body">
+    <h3>经验本体 + 倒排钥匙 + 精确召回</h3>
+    <p class="small"><strong>解决：</strong>同一误报每天重复调查；结构上先选对（本体一份、多亲钥匙）。<strong>附带产出：</strong>合成评测集，用它量出「改一个字符查不到」到底有多严重。</p>
+    <p class="small"><span class="iface same">接口：remember / recall 定型</span></p>
+  </div></div>
+
+  <div class="layer"><div class="badge"><b>v1</b><span>模糊与语义</span></div><div class="body">
+    <h3>归一化、别名、trigram、embedding 通道</h3>
+    <p class="small"><strong>对应弱点：</strong>精确匹配太脆。<strong>怎么加：</strong>embedding 不是替代精确匹配，而是<strong>多配一种钥匙</strong>——经验本体多一个向量索引，召回多一条语义通道；排序仍是精确置顶、模糊补充。归一化（IP 格式、域名小写、账号规范化）和别名表先于 embedding，因为它们便宜且确定。</p>
+    <p class="small"><strong>验证：</strong>评测集上对比三条通道各自召回什么、漏什么、误召什么。</p>
+    <p class="small"><span class="iface same">接口不变：recall 多一条通道</span></p>
+  </div></div>
+
+  <div class="layer"><div class="badge"><b>v2</b><span>概念索引</span></div><div class="body">
+    <h3>标签、概念路径与虚拟树（拍脑袋原型的回归）</h3>
+    <p class="small"><strong>对应弱点：</strong>只有实体钥匙时，「这类手法有什么经验」这种概念级问题答不了；指导类经验（研判要点、例外规则）没有实体可挂。</p>
+    <p class="small"><strong>怎么加：</strong>概念也是一种钥匙（<code>concept:进程注入</code>），多亲天然成立。文件树和 abstract 在这一版以<strong>派生视图</strong>身份回来：从本体+钥匙离线生成、可随时重建，摘要过期了重算即可，不再压在写入路径上。这正是原型里树和摘要该待的位置。</p>
+    <p class="small"><span class="iface same">接口不变：多一种钥匙类型</span></p>
+  </div></div>
+
+  <div class="layer"><div class="badge"><b>v3</b><span>治理</span></div><div class="body">
+    <h3>冲突呈现、来源分级、过期与审批</h3>
+    <p class="small"><strong>对应弱点：</strong>冲突与过期无处安放、写入靠模型自觉、投毒面。</p>
+    <p class="small"><strong>怎么加：</strong>先例冲突时双方降置信并显式提示，交模型裁决而不是藏起来；分析师确认 &gt; 模型自写 &gt; 系统导入的来源分级；经验带有效期；收尾检查兜底「模型忘了写」；日志原文不许直写权威层。</p>
+    <p class="small"><span class="iface same">接口不变：返回多带冲突与可信度</span></p>
+  </div></div>
+
+  <div class="layer"><div class="badge"><b>v4</b><span>实体与先验</span></div><div class="body">
+    <h3>实体画像、关系邻接、误报率先验</h3>
+    <p class="small"><strong>对应弱点：</strong>同一实体的事实散落在几百条经验里，每次召回都要重新拼；「这台机器平时什么样」答不了。</p>
+    <p class="small"><strong>怎么加：</strong>从经验本体离线蒸馏实体卡片（归属、业务、基线、历史），关系用 PG 邻接表即可，不必上图库。画像是派生数据、能重建，所以错了不怕；也正因为它会被当事实引用，投毒防线重点守这一层。</p>
+    <p class="small"><span class="iface same">接口不变：recall 返回多一区</span></p>
+  </div></div>
+
+  <div class="layer"><div class="badge"><b>v5</b><span>合并与评估</span></div><div class="body">
+    <h3>Consolidation 与消融评估</h3>
+    <p class="small"><strong>对应弱点：</strong>记忆只进不出，过期与冲突越积越多，召回质量悄悄退化；哪一层在帮忙说不清。</p>
+    <p class="small"><strong>怎么加：</strong>离线合并相似经验、衰减过期；关掉某一层跑评测，看召回掉多少——负资产就拆掉。这一版最后做：没有前几版的数据量，它无事可做。</p>
+    <p class="small"><span class="iface same">接口不变：纯离线任务</span></p>
+  </div></div>
+
+  <div class="callout info"><strong>和 Cognee 别扭的对照：</strong>Cognee 相当于直接跳到 v4/v5（图 + 合并），底层经验本体和确定性召回反而没夯实，且接口暴露的是实现概念（图、节点、数据集）不是业务概念（经验、先例）。我们的路线反过来：接口和本体先行，层一层层往上加。</div>
+</section>
+
+<!-- ============ 6 VENDORS ============ -->
+<section id="vendors">
+  <div class="sec-head">
+    <div class="fig-no">06 · 厂商架构放哪</div>
+    <h2>大厂设计是补强菜单，不是起点证明</h2>
+    <p class="muted">我们问过自己：那些成熟产品的底层真的符合这条思路吗？诚实回答：<strong>无法证实</strong>。厂商公开的是终态设计和营销话术，不公开演进过程和内部实现。下面「解决哪个弱点」是从公开设计做的映射，「最小核」是反推的，不是厂商自述的 v1。把它们当补强阶段的参考菜单用，别当路线正确的证据——路线对不对，靠我们自己的评测集说话。</p>
+  </div>
+  <table>
+    <thead><tr><th>产品</th><th>公开设计</th><th>对应我们的弱点 / 版本</th><th>值得抄的一点</th></tr></thead>
+    <tbody>
+      <tr><td data-l="">Torq</td><td data-l="设计">Context Graph + Recall 先例召回</td><td data-l="对应">逛树不稳定、冲突无处安放（v0/v3）</td><td data-l="抄">确定性匹配先行、冲突先例降置信、结论引用先例 ID</td></tr>
+      <tr><td data-l="">Simbian</td><td data-l="设计">Context Lake：Assets / Identities / Processes / Decisions 四层</td><td data-l="对应">治理（v3）；Decisions 一层≈我们的经验本体</td><td data-l="抄">统一审批队列、记忆变更给 diff、冲突不自动应用、时效过期</td></tr>
+      <tr><td data-l="">Prophet</td><td data-l="设计">guidance 指导层</td><td data-l="对应">概念索引 / 指导类经验（v2）</td><td data-l="抄">guidance 不静默学习、带来源、上线前拿历史案件回测</td></tr>
+      <tr><td data-l="">Command Zero</td><td data-l="设计">Throughline 活案件延续</td><td data-l="对应">同主体新告警反复重开（v4 之后）</td><td data-l="抄">新告警合并进在查/已结案件扩窗重跑，而非新建调查</td></tr>
+      <tr><td data-l="">Google ECG</td><td data-l="设计">实体图 + 别名合并</td><td data-l="对应">精确匹配太脆、实体画像（v1/v4）</td><td data-l="抄">实体解析与别名合并是画像层的前置功课</td></tr>
+      <tr><td data-l="">Elastic</td><td data-l="设计">知识库 private/global 分层</td><td data-l="对应">指导类经验的注入方式（v2）</td><td data-l="抄">必注入清单 vs 按需召回的区分</td></tr>
+      <tr><td data-l="">Dropzone</td><td data-l="设计">向量 RAG Context Memory</td><td data-l="对应">反面教材：只有语义通道、写入无复核（v1/v3）</td><td data-l="抄">自动写入无治理门会被批评——写入治理不能省</td></tr>
+      <tr><td data-l="">OpenViking 等文件树派</td><td data-l="设计">文件系统层级 + 分层摘要</td><td data-l="对应">我们的拍脑袋原型（v2 派生视图）</td><td data-l="抄">摘要省上下文的思路成立，但要放在派生层、离线维护</td></tr>
+    </tbody>
+  </table>
+  <div class="panel" style="margin-top:14px">
+    <h3>xBrain 放在这条路线的什么位置</h3>
+    <p class="small">xBrain（同事的项目，FastAPI + PostgreSQL/pgvector）四层大致映射：文档层≈v2 的一部分、情景先例层≈v0/v1、truth 权威层≈v4、short_term≈活案件，另有 orchestrator 抽取和 consolidation 提前实现。它的两段去重（规范化哈希 + 向量近邻与数字/标识符签名保护）、四通道检索与阈值门控，都是补强阶段可借鉴的设计；但它没有 observable 倒排钥匙这条确定性通道，接口也是 10 个工具而非两个业务动词。我们的学习项目是实验室不是竞品：验证过的设计再往 xBrain 搬。语言不同不影响搬思想。</p>
+  </div>
+</section>
+
+<!-- ============ 7 EVAL ============ -->
+<section id="eval">
+  <div class="sec-head">
+    <div class="fig-no">07 · 怎么验证</div>
+    <h2>评测集先行，否则补强全是感觉</h2>
+    <p class="muted">记忆系统好不好，靠召回准不准说话。没有真实数据时，合成评测集就是标尺：它验证机制，不验证真实效果——这点要心里有数，以后有脱敏真实样本再换进去。</p>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <h3>合成案件要覆盖的情形</h3>
+      <ul class="tight">
+        <li>同 IP 不同主机、同主机换 IP（别名与多亲）</li>
+        <li>改一个字符的域名 / IP（精确匹配的脆弱点）</li>
+        <li>同规则一真阳一误报（冲突呈现）</li>
+        <li>经验已过期、业务已下线（时效）</li>
+        <li>完全无关的实例（不该召回时别乱召）</li>
+        <li>概念级问题：没有实体、只有手法（v2 才该答得出）</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>每版跑同一套，看这些数</h3>
+      <ul class="tight">
+        <li><strong>召回率</strong>：该找到的经验找到了多少</li>
+        <li><strong>误召率</strong>：不该给的给了多少（宁缺毋滥的门槛）</li>
+        <li><strong>冲突呈现</strong>：冲突先例是否被显式标出而非藏起</li>
+        <li><strong>成本</strong>：召回轮次、延迟、返回 token 量</li>
+        <li><strong>消融</strong>：关掉新加的通道/层，分数掉多少——不掉就是负资产</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout ok"><strong>方法论一句话：</strong>先找到最小实现，再围绕它的不足补强迭代；每一次补强都要能回答「解决了哪个弱点、评测集上动了哪个数」。回答不了的，就先不加。</div>
+</section>
+
+<!-- ============ OPEN ============ -->
+<section id="open">
+  <div class="sec-head">
+    <div class="fig-no">待拍板</div>
+    <h2>动手前剩下的决定</h2>
+  </div>
+  <div class="grid2">
+    <div class="panel">
+      <ul class="tight">
+        <li><strong>语言：</strong>Go（倾向）还是 TS</li>
+        <li><strong>仓库：</strong>名字叫什么、公开还是私有（本地先建，v0 跑通再推 GitHub，只授权这一个仓库）</li>
+        <li><strong>存储起点：</strong>直接 PostgreSQL（为 v1 的 pgvector 留路），还是 v0 先 SQLite 图省事</li>
+      </ul>
+      <button class="copy" id="copyBtn" type="button" style="margin-top:10px">复制思考摘要为 Markdown</button>
+      <p class="small muted" id="copyMsg" role="status"></p>
+    </div>
+    <div class="panel">
+      <h3>贯穿始终的三条铁律</h3>
+      <ul class="tight">
+        <li><strong>本体一份，索引多把：</strong>经验只存一份，其余都是可重建的钥匙和派生视图</li>
+        <li><strong>精确到模糊：</strong>确定性命中置顶，语义召回补充；查不到就说没有，不凑数</li>
+        <li><strong>接口只增不改：</strong>remember / recall 从第一天定型，补强全在背后</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>思考记录：2026-12-28 至 12-29 讨论整理。厂商设计为公开资料映射，「最小核」为反推、非厂商自述；xBrain 情况来自源码实况。场景前提：MiSOC 单租户自用、模型主动召回、学习型实现（Go/TS）与 xBrain 互为实验室与落地目标。</p>
+</footer>
+</div>
+
+<script>
+var md = [
+"# 记忆服务最小可用：思考摘要",
+"",
+"## 本质",
+"知识库 = 高精调查时拿到实例的过往经验。最小系统就是一张两列表：实例 | 经验，recall(实例) 返回经验。",
+"不管用树还是数据库，本质都是知识的索引。知识有多亲性，树是单亲结构，不适合当主索引。",
+"经验本体只存一份，索引可以有很多把钥匙（实体/概念/向量…），召回从精确到模糊。",
+"",
+"## 第一版拍脑袋原型",
+"数据库 + 文件系统：文件树层级做大概念→精确概念的路由，每层 abstract 摘要供模型快速判断，",
+"叶节点是实体+经验；remember 时 LLM 提取实体与经验、给出层级并维护各层摘要，经验文件系统存一份、数据库存索引；",
+"recall 已知实体走数据库直达，不确定时模型逛树看摘要逐层往下找。",
+"",
+"## 弱点（即补强方向）",
+"- 精确匹配太脆：改一个字符就查不到 → 归一化/别名/trigram/embedding 通道",
+"- 树单亲 vs 知识多亲 → 主索引换倒排钥匙表，树降为派生视图",
+"- 摘要同步维护贵且易过期 → 离线派生、可重建",
+"- 双写一致性 → 本体只存一份，其余全是索引",
+"- 写入靠模型自觉 → schema 校验/去重/收尾检查服务端兜底",
+"- 逛树召回不稳定 → 确定性通道置顶 + 融合排序 + 匹配原因",
+"- 冲突/过期/投毒无处安放 → 来源分级、冲突降置信、有效期、审批",
+"- 不知道效果 → 合成评测集先行，每版跑同一套",
+"",
+"## v0 最小可实现版",
+"Go 或 TS（不用 Python）+ PostgreSQL 两张表：memories（经验本体）+ memory_keys（倒排钥匙，一对多）。",
+"接口只有 remember(keys, experience, provenance) / recall(keys)，只增不改。",
+"不做：文件树、摘要、LLM 抽取、embedding、画像、合并——全部后加。",
+"",
+"## 补强路线",
+"v1 模糊与语义（归一化/别名/trigram/embedding）→ v2 概念索引与虚拟树（派生视图）",
+"→ v3 治理（冲突/来源/过期/审批）→ v4 实体画像与先验 → v5 合并与消融评估。",
+"厂商架构（Torq/Simbian/Prophet/Command Zero/Google/Elastic）是补强菜单，非路线证明；",
+"其内部是否符合此思路无法证实，靠自有评测集验证。"
+].join("\n");
+document.getElementById("copyBtn").addEventListener("click", function(){
+  var msg = document.getElementById("copyMsg");
+  function done(){ msg.textContent = "已复制，可直接发给同事。"; }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = md; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ msg.textContent = "复制失败，请长按页面手动选取。"; }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(md).then(done, fallback);
+  } else { fallback(); }
+});
+</script>
+</body>
+</html>

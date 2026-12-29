@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>记忆库选型调研报告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f4; --panel:#ffffff; --panel2:#f7fafb; --ink:#14222e; --muted:#5a6d7a;
+  --line:#d7e1e7; --accent:#0b7285; --accent-soft:#e0f2f5; --teal:#0e9384;
+  --amber:#b7791f; --amber-soft:#fdf3e0; --red:#c92a2a; --red-soft:#fdecec;
+  --green:#1e7e4f; --green-soft:#e6f4ec; --code-bg:#14222e; --code-ink:#d9f2f0;
+  --shadow:0 1px 2px rgba(20,34,46,.06),0 8px 28px rgba(20,34,46,.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c141b; --panel:#13202b; --panel2:#0f1a23; --ink:#e6eef3; --muted:#94a9b7;
+    --line:#243746; --accent:#3fc1d4; --accent-soft:#12333d; --teal:#2dd4bf;
+    --amber:#e8b34b; --amber-soft:#33270f; --red:#ff8787; --red-soft:#3a1a1a;
+    --green:#51cf8a; --green-soft:#123324; --code-bg:#081017; --code-ink:#c8ecea;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 28px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.75;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+a{color:var(--accent);text-decoration:none;word-break:break-all}
+a:hover{text-decoration:underline}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 72px}
+
+/* ---------- hero ---------- */
+.hero{padding:44px 0 8px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:13px;margin-bottom:14px}
+.meta .tag{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:2px 12px}
+h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(28px,5.2vw,44px);line-height:1.25;margin:0 0 14px;letter-spacing:.01em}
+.lede{font-size:clamp(16px,2.4vw,19px);line-height:1.8;max-width:860px;margin:0}
+.lede strong{color:var(--accent)}
+.verdict{margin-top:26px;background:var(--code-bg);color:var(--code-ink);border-radius:16px;padding:24px 26px;box-shadow:var(--shadow)}
+.verdict .vlabel{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.18em;opacity:.65;margin-bottom:8px}
+.verdict p{margin:0;font-size:clamp(16px,2.6vw,20px);line-height:1.75;font-weight:500}
+.verdict p b{color:#7ee8d8}
+@media (prefers-color-scheme:dark){.verdict p b{color:var(--teal)}}
+.method{color:var(--muted);font-size:13.5px;margin-top:14px;max-width:860px}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  margin:28px -20px 0;padding:10px 20px;border-bottom:1px solid var(--line)}
+nav.toc .inner{display:flex;gap:6px;flex-wrap:wrap}
+nav.toc a{color:var(--muted);font-size:14px;font-weight:500;padding:7px 13px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;word-break:normal}
+nav.toc a:hover{background:var(--panel);color:var(--ink);text-decoration:none}
+@media(max-width:640px){nav.toc{position:static}nav.toc a{font-size:13.5px;padding:6px 10px}}
+
+/* ---------- sections ---------- */
+section{margin-top:52px;scroll-margin-top:76px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sec-num{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--accent);font-size:15px}
+h2{font-family:"Noto Serif SC",serif;font-size:clamp(22px,3.6vw,30px);font-weight:900;margin:0;line-height:1.35}
+h3{font-size:18px;font-weight:700;margin:30px 0 8px}
+.sec-sub{color:var(--muted);margin:0 0 20px;max-width:840px}
+p{margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+ul.tight{margin:0;padding-left:20px}
+ul.tight li{margin-bottom:8px}
+.small{font-size:13.5px;color:var(--muted)}
+.fact,.infer{display:inline-block;font-size:11.5px;font-weight:700;border-radius:5px;padding:0 7px;vertical-align:2px;margin-right:4px;line-height:1.7}
+.fact{background:var(--accent-soft);color:var(--accent)}
+.infer{background:var(--amber-soft);color:var(--amber)}
+.src{font-size:12.5px;color:var(--muted)}
+.callout{border-radius:14px;padding:18px 22px;margin:18px 0;border:1px solid var(--line)}
+.callout.warn{background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 35%,transparent)}
+.callout.bad{background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 30%,transparent)}
+.callout.good{background:var(--green-soft);border-color:color-mix(in srgb,var(--green) 30%,transparent)}
+.callout p:last-child{margin-bottom:0}
+.callout .ct{font-weight:900;margin-bottom:6px}
+
+/* ---------- ranking ---------- */
+.rank-list{display:flex;flex-direction:column;gap:12px}
+.rank{display:grid;grid-template-columns:56px 1fr;gap:16px;background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:18px 22px;box-shadow:var(--shadow)}
+.rank.top{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:linear-gradient(0deg,var(--accent-soft),var(--panel) 70%)}
+.rank .no{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:26px;color:var(--accent);line-height:1.2;text-align:center}
+.rank .no span{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:.1em}
+.rank h3{margin:0 0 4px;font-size:18px}
+.rank p{margin:0;color:var(--muted);font-size:14.5px}
+.rank p b{color:var(--ink)}
+.rank .cost{margin-top:6px;font-size:13.5px}
+@media(max-width:560px){.rank{grid-template-columns:40px 1fr;padding:16px}.rank .no{font-size:21px}}
+
+/* ---------- scenario picker ---------- */
+.scen-btns{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.scen-btns button{font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;min-height:42px;
+  padding:8px 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);transition:all .15s}
+.scen-btns button:hover{color:var(--ink);border-color:var(--accent)}
+.scen-btns button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.scen-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+.scen-panel h3{margin-top:0;font-size:20px}
+.scen-panel .arch{font-family:"JetBrains Mono",monospace;font-size:13.5px;background:var(--panel2);
+  border:1px dashed var(--line);border-radius:10px;padding:12px 16px;margin:14px 0;line-height:1.9;overflow-wrap:anywhere;white-space:pre-wrap}
+
+/* ---------- architecture diagram ---------- */
+.arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+@media(max-width:760px){.arch-grid{grid-template-columns:1fr}}
+.arch-box{border-radius:16px;padding:20px;border:1.5px solid var(--line);background:var(--panel)}
+.arch-box.bad{border-color:color-mix(in srgb,var(--red) 45%,transparent)}
+.arch-box.good{border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.arch-box h4{margin:0 0 4px;font-size:16px}
+.arch-box .sub{font-size:13px;color:var(--muted);margin-bottom:14px}
+.layer{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;padding:9px 14px;margin-bottom:8px;font-size:14px}
+.layer .lname{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.layer .lval{font-weight:600;text-align:right}
+.layer .lval code{font-weight:600}
+.arch-foot{font-size:13.5px;margin-top:12px;line-height:1.7}
+.arch-foot.bad{color:var(--red)} .arch-foot.good{color:var(--green)}
+
+/* ---------- comparison table ---------- */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;min-height:38px;
+  padding:6px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--muted)}
+.filters button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tbl-wrap{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:14px;line-height:1.6}
+thead th{text-align:left;background:var(--panel2);color:var(--muted);font-size:12.5px;font-weight:700;
+  padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+tbody td{padding:14px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:opacity .15s}
+tbody tr.dim{opacity:.28}
+td .pname{font-weight:900;font-size:15px}
+td .pmeta{color:var(--muted);font-size:12.5px;margin-top:2px}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 10px;white-space:nowrap}
+.b-low{background:var(--green-soft);color:var(--green)}
+.b-mid{background:var(--amber-soft);color:var(--amber)}
+.b-high{background:var(--red-soft);color:var(--red)}
+.b-cond{background:var(--accent-soft);color:var(--accent)}
+.cap{white-space:nowrap;font-size:13px}
+.cap .y{color:var(--teal);font-weight:700}.cap .n{color:var(--muted)}
+@media(max-width:860px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tbody tr{padding:16px 18px;border-bottom:1px solid var(--line)}
+  tbody td{border:none;padding:3px 0}
+  tbody td::before{content:attr(data-label);display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin-top:8px}
+  tbody td:first-child::before{display:none}
+}
+
+/* ---------- details / steps ---------- */
+details{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+details summary{cursor:pointer;font-weight:700;padding:15px 20px;min-height:44px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:20px;flex:none}
+details[open] summary::after{content:"–"}
+details .dbody{padding:0 20px 18px;color:var(--muted);font-size:14.5px}
+details .dbody b{color:var(--ink)}
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:0}
+.step{display:grid;grid-template-columns:44px 1fr;gap:14px;padding:16px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:none}
+.step .sn{counter-increment:step;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);
+  font-family:"JetBrains Mono",monospace;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
+.step h4{margin:4px 0 4px;font-size:16px}
+.step p{margin:0;color:var(--muted);font-size:14.5px}
+.step p b{color:var(--ink)}
+
+/* ---------- effort bars ---------- */
+.effort{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;box-shadow:var(--shadow)}
+.effort .row{display:grid;grid-template-columns:190px 1fr 110px;gap:14px;align-items:center;padding:9px 0;font-size:14px}
+.effort .bar{height:12px;border-radius:6px;background:var(--panel2);border:1px solid var(--line);position:relative;overflow:hidden}
+.effort .fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--accent)}
+.effort .val{font-family:"JetBrains Mono",monospace;font-size:13px;text-align:right;color:var(--muted)}
+@media(max-width:640px){.effort .row{grid-template-columns:1fr 96px}.effort .bar{grid-column:1/-1;order:3}}
+
+/* ---------- sources ---------- */
+.src-list{columns:2;column-gap:36px;font-size:13.5px}
+@media(max-width:700px){.src-list{columns:1}}
+.src-list li{margin-bottom:9px;break-inside:avoid;color:var(--muted)}
+footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="meta">
+    <span class="tag">调研日期 2026-12-28</span>
+    <span class="tag">约束：云环境 + JuiceFS 存储层</span>
+    <span class="tag">现状：Cognee → 待替换</span>
+  </div>
+  <h1>记忆库选型调研报告</h1>
+  <p class="lede">你们的问题大概率不是「JuiceFS 不支持 POSIX」，而是<strong>把多个嵌入式数据库（SQLite + LanceDB + Kuzu/Ladybug）放在高延迟、元数据走网络的分布式文件系统上，且可能多进程/多副本共享</strong>。换任何默认本地文件型的记忆库——包括默认配置的 OpenViking——都会重演。</p>
+  <div class="verdict">
+    <div class="vlabel">CORE CRITERION · 选型核心标准</div>
+    <p>状态能否全部外置到 <b>Postgres / 向量库 / 图库 / 对象存储</b>的服务端进程里，应用容器本身<b>无状态</b>。满足这一条，JuiceFS 就退出数据路径；不满足，换什么库都一样踩坑。</p>
+  </div>
+  <p class="method">方法：优先官方文档与 GitHub，星数与活跃度为 2026 年 12 月下旬索引快照，可能已变化。文中标注 <span class="fact">事实</span> 为来源直接支持，<span class="infer">推断</span> 为基于架构的工程判断。未在你们环境实测，部署前须做 POC 压测。</p>
+</header>
+
+<nav class="toc" aria-label="目录"><div class="inner">
+  <a href="#ranking">推荐排序</a>
+  <a href="#root-cause">为什么 Cognee 在 JuiceFS 上出问题</a>
+  <a href="#openviking">OpenViking 会不会重演</a>
+  <a href="#compare">横向对比</a>
+  <a href="#plans">落地方案</a>
+  <a href="#migration">迁移成本</a>
+  <a href="#unverified">未验证事项</a>
+  <a href="#sources">来源</a>
+</div></nav>
+
+<!-- ================= 推荐排序 ================= -->
+<section id="ranking">
+  <div class="sec-head"><span class="sec-num">01</span><h2>推荐排序（结论先行）</h2></div>
+  <p class="sec-sub">假设需求是通用 Agent 长期记忆 + 知识图谱/语义检索、云上多副本、团队可运维 Postgres。</p>
+  <div class="rank-list">
+    <div class="rank top">
+      <div class="no">1<span>首选</span></div>
+      <div>
+        <h3>Hindsight + 外置 Postgres（pgvector）</h3>
+        <p>向量 + BM25 + 图遍历 + 时间过滤<b>全在一个 Postgres 里</b>，天然避开文件系统坑，运维面最小，MIT 许可证。</p>
+        <p class="cost">代价：2026 年新项目、迭代快；禁用其内嵌 pg0 放上 JuiceFS。</p>
+      </div>
+    </div>
+    <div class="rank">
+      <div class="no">2</div>
+      <div>
+        <h3>Graphiti + Neo4j（或 FalkorDB 服务端）</h3>
+        <p>与 Cognee 的知识图谱模型<b>最接近</b>，双时态事实、混合检索成熟，Apache-2.0。</p>
+        <p class="cost">代价：需自运维图库；用户/会话层要自己补。</p>
+      </div>
+    </div>
+    <div class="rank">
+      <div class="no">3</div>
+      <div>
+        <h3>Mem0 + pgvector / Qdrant 服务端</h3>
+        <p>生态最大、上手最快，适合<b>「用户事实/偏好」型</b>记忆。</p>
+        <p class="cost">代价：开源版图记忆已移除；默认 SQLite history 必须改掉。</p>
+      </div>
+    </div>
+    <div class="rank">
+      <div class="no">4<span>有条件</span></div>
+      <div>
+        <h3>OpenViking，但必须非默认部署</h3>
+        <p>文件系统范式（记忆/资源/技能统一 <code>viking://</code>、L0/L1/L2 分层）确实独特。</p>
+        <p class="cost">代价：默认 local+local 与 Cognee 同坑甚至更重；须 AGFS→S3、向量→pgvector/VikingDB；AGPL-3.0 需法务评估。</p>
+      </div>
+    </div>
+    <div class="rank">
+      <div class="no">5</div>
+      <div>
+        <h3>Letta</h3>
+        <p>仅当愿意把 Agent 运行时一起换掉。V1 server 已退役、重心转 Letta Code，不适合只换记忆层。</p>
+      </div>
+    </div>
+    <div class="rank">
+      <div class="no">✕<span>不推荐</span></div>
+      <div>
+        <h3>LangMem（非 LangGraph 栈）、MemOS、MemU、A-MEM、Memobase、Supermemory 自托管</h3>
+        <p>或生态绑定、或过重、或停滞、或定位漂移、或自托管授权不清。理由见下方横向对比。</p>
+      </div>
+    </div>
+  </div>
+  <div class="callout warn">
+    <p class="ct">先别急着换库 <span class="infer">推断</span></p>
+    <p>如果团队对 Cognee 的功能本身满意，最便宜的修复其实不是换库，而是把 Cognee 三层全部外置（Postgres + pgvector + Neo4j，官方称之为 “usual production shape” <span class="fact">事实</span>），JuiceFS 只放原始文件（<code>DATA_ROOT</code>）。换库的迁移成本远高于改配置。决定替换前建议先确认：当初出问题时是否用的默认嵌入式栈、多副本是否共享同一 <code>SYSTEM_ROOT_DIRECTORY</code>。</p>
+  </div>
+</section>
+
+<!-- ================= 根因 ================= -->
+<section id="root-cause">
+  <div class="sec-head"><span class="sec-num">02</span><h2>为什么 Cognee 在 JuiceFS 上「莫名其妙」</h2></div>
+  <p class="sec-sub">Cognee 是图-向量混合引擎：<code>add/remember → cognify</code>（LLM 抽取实体/关系）<code>→ search/recall</code>，状态分三层独立存储，可任意组合。问题出在默认组合上。<span class="src">来源：<a href="https://docs.cognee.ai/guides/store-configurations">Cognee 官方 Store Configurations</a>，2026-12-28 读取</span></p>
+
+  <div class="arch-grid">
+    <div class="arch-box bad">
+      <h4>默认栈（嵌入式文件）</h4>
+      <div class="sub">为单机零配置设计 —— 大概率是你们现在的形态</div>
+      <div class="layer"><span class="lname">关系层</span><span class="lval">SQLite 文件</span></div>
+      <div class="layer"><span class="lname">向量层</span><span class="lval">LanceDB（本地目录）</span></div>
+      <div class="layer"><span class="lname">图层</span><span class="lval">Ladybug（改名的 Kuzu）</span></div>
+      <div class="layer"><span class="lname">原始文件</span><span class="lval"><code>DATA_ROOT_DIRECTORY</code></span></div>
+      <p class="arch-foot bad">三层全是本地文件，落在 JuiceFS 上 = 三个嵌入式数据库同时踩网络文件系统的坑。</p>
+    </div>
+    <div class="arch-box good">
+      <h4>生产外置栈（官方推荐形态）</h4>
+      <div class="sub">“usual production shape” —— 应用无状态</div>
+      <div class="layer"><span class="lname">关系层</span><span class="lval">Postgres</span></div>
+      <div class="layer"><span class="lname">向量层</span><span class="lval">pgvector</span></div>
+      <div class="layer"><span class="lname">图层</span><span class="lval">Neo4j</span></div>
+      <div class="layer"><span class="lname">原始文件</span><span class="lval">S3 / JuiceFS 只放文件</span></div>
+      <p class="arch-foot good">会话缓存默认 SQLite，可换 Redis/Postgres。图层另有 ladybug-remote；官方 <code>postgres_demo</code> 明示 “demo feature, not production-ready”，生产版 Postgres 图适配是授权产品。</p>
+    </div>
+  </div>
+
+  <p>一个很有说服力的细节 <span class="fact">事实</span>：官方支持把 data root 放 S3；但把 system root 放 S3 时，<b>SQLite 和 Ladybug 会直接抛 <code>DatabaseOnObjectStoreError</code> 拒绝启动</b>，只有 LanceDB/Postgres/Neo4j 能跑——这本身就是官方对「嵌入式库不能放对象/网络存储」的表态。<span class="src">来源：<a href="https://docs.cognee.ai/guides/s3-storage">Cognee S3 Storage 文档</a>（索引，2026-12-04 更新）</span></p>
+  <p>两个放大问题的细节 <span class="fact">事实</span>：<b>per-dataset 隔离默认开启</b>，图和向量层每个数据集一个文件（<code>&lt;user_id&gt;/&lt;dataset_id&gt;.lbug</code>、<code>.lance.db</code>），数据集越多小文件越多；<b>嵌入式图库用文件锁，不可多进程共享</b>，官方原文 “The embedded graph store uses file-based locking and is not meant to be shared between processes or agents running at once”，并发须用 Neo4j/Postgres 图。</p>
+
+  <h3>先纠正一个前提：JuiceFS 的 POSIX 并不「不完整」</h3>
+  <p><span class="fact">事实</span> JuiceFS 官方称通过 pjdfstest 全部 8,813 项测试，支持原子 rename、mmap（FSx 验证）、BSD flock、POSIX fcntl 记录锁、close-to-open 一致性；已知缺口是 OFD 锁（<code>F_OFD_SETLK</code>，受 Linux FUSE 限制，只支持传统进程关联锁）。<span class="src">来源：<a href="https://juicefs.com/docs/cloud/reference/posix_compatibility/">JuiceFS POSIX Compatibility</a>；<a href="https://github.com/juicedata/juicefs">github.com/juicedata/juicefs</a></span></p>
+  <p>所以「莫名其妙」更可能来自下面四类机制 <span class="infer">推断</span>（机制本身有据）：</p>
+
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div>
+      <h4>延迟与元数据放大</h4>
+      <p>JuiceFS 元数据走 Redis/MySQL/TiKV 等事务库、数据切块（默认 4MiB）存对象存储 <span class="fact">事实</span>。本地盘上微秒级的 <code>open/stat/create/rename/fsync</code> 在 JuiceFS 上是毫秒级网络往返；一次 cognify 会对 SQLite（随机页写+fsync）、LanceDB（多 fragment/manifest 小文件）、Ladybug（WAL/checkpoint）做大量小而随机的 I/O，再叠加 per-dataset 多文件，延迟被乘上文件数。公开实测（第三方，2026-06）显示 JuiceFS 上 create+rename 约 3–22ms（取决于元数据引擎），小文件负载每操作延迟为本地盘的 100–600 倍。表现：超时、偶发 <code>database is locked</code>、任务卡死，看起来「莫名其妙」。<span class="src">来源：<a href="https://juicefs.com/docs/community/guide/cache/">JuiceFS Cache 文档</a>；<a href="https://plori.ai/blog/juicefs-metadata-postgres-to-redis">plori.ai 第三方实测</a>（索引）</span></p>
+    </div></div>
+    <div class="step"><div class="sn">2</div><div>
+      <h4>SQLite 的设计假设被打破</h4>
+      <p>SQLite 官方：WAL 模式要求所有进程同机共享内存，“WAL does not work over a network filesystem”；网络文件系统上的锁与 sync 语义不可靠可能导致损坏，官方建议数据与应用被网络隔开时用 client/server 数据库。JuiceFS 的锁实现比 NFS 好，但跨节点多副本共享同一个 SQLite 文件仍超出 SQLite 的支持模型。<span class="src">来源：<a href="https://sqlite.org/wal.html">sqlite.org/wal.html</a>；<a href="https://a1.sqlite.org/useovernet.html">SQLite over network</a></span></p>
+    </div></div>
+    <div class="step"><div class="sn">3</div><div>
+      <h4>多副本/多进程共享嵌入式库</h4>
+      <p>K8s 里若 Cognee 开多副本挂同一 JuiceFS 目录：Ladybug 文件锁直接冲突、SQLite 单写者排队、LanceDB 并发写同一表靠 manifest 版本乐观并发、冲突报错。官方文档亦称多进程共享同一嵌入式栈不是支持的配置。</p>
+    </div></div>
+    <div class="step"><div class="sn">4</div><div>
+      <h4>缓存一致性窗口</h4>
+      <p>JuiceFS 默认内核元数据缓存 TTL 约 1 秒、close-to-open 一致性 <span class="fact">事实</span>；嵌入式库假设「写完立刻读到、mmap 页与文件一致」，跨客户端时可能读到旧目录项/旧 manifest，表现为数据「时有时无」、重启后恢复等。</p>
+    </div></div>
+  </div>
+  <div class="callout">
+    <p><b>结论：</b>Cognee 默认栈是为单机零配置设计的；上云的正确姿势是三层外置。问题不在 Cognee 独有，任何「嵌入式 DB 文件放共享文件系统」的方案同理。</p>
+  </div>
+</section>
+
+<!-- ================= OpenViking ================= -->
+<section id="openviking">
+  <div class="sec-head"><span class="sec-num">03</span><h2>OpenViking 会不会有同样的问题？</h2></div>
+  <p class="sec-sub"><b>会——如果用默认配置；不会——如果走它的逃逸路线。</b>这是本报告对你们最关心问题的直接回答。</p>
+  <p>OpenViking 是字节跳动火山引擎开源的 “Context Database for AI Agents”（2026-01-05 建仓，2026-12 下旬约 44.1k stars、v0.6.0，AGPL-3.0，CLI/SDK 部分 Apache-2.0）。它把记忆/资源/技能统一成 <code>viking://</code> 虚拟文件系统，每目录带 L0 摘要（<code>.abstract.md</code>）、L1 概览（<code>.overview.md</code>）、L2 原文，渐进加载省 token。<span class="src">来源：<a href="https://docs.openviking.ai/en/concepts/architecture">OpenViking 官方架构文档</a>，2026-12-28 读取；星数 <a href="https://reporadar.spreix.com/repos/volcengine/OpenViking">reporadar 索引</a></span></p>
+
+  <h3>存储层到底是什么 <span class="fact">事实</span></h3>
+  <p>双层分离，这点设计得比 Cognee 默认栈干净：</p>
+  <div class="grid2">
+    <div class="card">
+      <h3 style="margin-top:0">内容层 RAGFS</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin:0">Rust 重写的 AGFS，存 L0/L1/L2 文件与多媒体。后端可插拔：<code>localfs</code>（本地目录）、<code>s3fs</code>（S3 兼容对象存储）、<code>memory</code>（测试）。支持 multi-write：主后端 + 异步备份后端（<code>storage.agfs.backups</code>）。</p>
+    </div>
+    <div class="card">
+      <h3 style="margin-top:0">向量索引层</h3>
+      <p style="color:var(--muted);font-size:14.5px;margin:0">存 URI、稠密/稀疏向量、元数据、摘要文本。后端：<code>local</code>（本地持久化）、<code>http</code>（远程向量服务）、<code>volcengine/vikingdb</code>（火山 VikingDB）、<code>pgvector</code>（Postgres）。</p>
+    </div>
+  </div>
+  <p style="margin-top:16px">但<b>默认配置是 <code>agfs.backend=local</code> + <code>vectordb.backend=local</code>，全部落在一个 workspace 目录</b> <span class="fact">事实</span>。本地向量后端底层为 RocksDB 类嵌入式存储（Helm chart 要求 ReadWriteOnce PVC 并注明 “for RocksDB data”），另有 QueueFS、usage_audit 等 SQLite 文件。<span class="src">来源：<a href="https://docs.openviking.ai/en/operate/deployment/self-hosted">OpenViking 自托管部署文档</a></span></p>
+
+  <div class="callout bad">
+    <p class="ct">关键证据：官方对 NAS/共享文件系统的态度 <span class="fact">事实</span></p>
+    <p>官方部署文档（2026-12-28 读取）明文：本地向量后端（<code>local</code>/<code>cuvs</code>）对 workspace 持独占 <code>.openviking.lock</code>，<b>single-replica only（unsafe on NAS）</b>；多副本部署必须用共享向量后端（volcengine/vikingdb/pgvector/http）+ NAS 上用 <code>agfs.backend: "local_to_nas"</code> + 每副本隔离 queuefs/usage_audit 的 SQLite 路径，或改用 PostgreSQL QueueFS/PathLock。</p>
+    <p>所以：若把默认 OpenViking 的 workspace 放 JuiceFS，你会遇到与 Cognee 同类甚至更明确的问题——官方直接说本地后端在 NAS 上不安全，且只能单副本；RocksDB/SQLite 小文件随机写在 JuiceFS 上的延迟问题同上 <span class="infer">推断</span>。未检索到 OpenViking 针对 JuiceFS 的专门说明或 issue 结论，但 NAS 结论可类推 JuiceFS（同为网络文件系统）<span class="infer">推断</span>。</p>
+  </div>
+
+  <div class="callout good">
+    <p class="ct">但它有完整的逃逸路线 <span class="fact">事实</span></p>
+    <p>内容层切 <code>s3fs</code>（直接用对象存储，不经 JuiceFS）、向量层切 <code>pgvector</code> 或 VikingDB、队列切 Postgres 后，它就是无状态服务，可多副本，JuiceFS 完全退出数据路径。这是它相对 Cognee 默认栈的优势——不是「基于文件系统所以危险」，而是「文件系统是逻辑范式，物理后端可换」。具体配置清单见下方方案选择器里的「坚持 OpenViking」。</p>
+  </div>
+
+  <p><b>其他风险</b> <span class="fact">事实/索引</span>：项目仅约 1 年、发版极快（近乎每日），本地向量记录格式出现过单向不兼容升级（新格式旧版本读不了，降级须恢复备份，官方架构文档明示）；AGPL-3.0 对闭源商业化/对外提供服务有传染性要求，须法务确认（内部使用通常风险低，修改后对外提供网络服务须开源修改）。</p>
+</section>
+
+<!-- ================= 对比 ================= -->
+<section id="compare">
+  <div class="sec-head"><span class="sec-num">04</span><h2>横向对比：12 个实现</h2></div>
+  <p class="sec-sub">星数/活跃为 2026-12 下旬索引快照。「JuiceFS 风险」指默认/典型部署把状态放共享文件系统时的风险；<b>所有方案把数据库服务端的数据目录放 JuiceFS 都不推荐</b>——数据库应放块存储或用云托管实例，JuiceFS 只做文件/备份。点筛选可高亮对应风险等级。</p>
+  <div class="filters" role="group" aria-label="按 JuiceFS 风险筛选">
+    <button type="button" data-filter="all" aria-pressed="true">全部</button>
+    <button type="button" data-filter="low" aria-pressed="false">低风险</button>
+    <button type="button" data-filter="cond" aria-pressed="false">看部署方式</button>
+    <button type="button" data-filter="high" aria-pressed="false">高风险 / 不选</button>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>项目</th><th>定位与存储后端</th><th>图 / 向量 / 全文</th><th>部署</th><th>活跃度 · 许可证</th><th>JuiceFS 风险</th></tr></thead>
+    <tbody id="cmp-body">
+      <tr data-risk="low">
+        <td><div class="pname">Hindsight</div><div class="pmeta">Vectorize</div></td>
+        <td data-label="定位与存储">retain/recall/reflect 三动词，world/experience/observation 分型。<b>单 Postgres+pgvector</b>：向量 HNSW、tsvector BM25、递归 CTE 图遍历、时间索引全在 PG</td>
+        <td data-label="能力" class="cap">图 <span class="y">✓</span> · 向量 <span class="y">✓</span><br>全文 <span class="y">✓</span> · 时间 <span class="y">✓</span></td>
+        <td data-label="部署">中（服务+PG；有 Helm/Docker）</td>
+        <td data-label="活跃度">MIT；2025-10 建仓，2026-12 星数报道 50k–72k 不一（增长异常快，慎看）</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-low">低</span><div class="pmeta">外置 PG 时</div></td>
+      </tr>
+      <tr data-risk="low">
+        <td><div class="pname">Graphiti / Zep</div><div class="pmeta">双时态知识图谱框架</div></td>
+        <td data-label="定位与存储">Zep 商业版的开源引擎。自带图库：Neo4j/FalkorDB/Neptune/Relate（嵌入式）；向量索引在图库内</td>
+        <td data-label="能力" class="cap">图 <span class="y">✓✓</span> · 向量 <span class="y">✓</span><br>BM25 <span class="y">✓</span></td>
+        <td data-label="部署">中高（图库运维）</td>
+        <td data-label="活跃度">Apache-2.0，~33.9k★，2026-12-25 仍在 push</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-low">低</span><div class="pmeta">图库服务端+块存储时；嵌入式 Relate/Kuzu 模式高</div></td>
+      </tr>
+      <tr data-risk="cond">
+        <td><div class="pname">Mem0</div><div class="pmeta">用户/会话记忆层</div></td>
+        <td data-label="定位与存储">对话抽原子事实。20+ 向量后端（Qdrant/pgvector/Pinecone/Milvus/Redis…）；自托管 server 用 Postgres+pgvector</td>
+        <td data-label="能力" class="cap">图 <span class="n">✗</span>（开源版已移除，平台版才有）<br>向量 <span class="y">✓</span> · BM25 <span class="y">✓</span></td>
+        <td data-label="部署">低</td>
+        <td data-label="活跃度">Apache-2.0，~71k★，生态最大</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-mid">低-中</span><div class="pmeta">默认 Qdrant 本地路径 <code>/tmp/qdrant</code> + SQLite history <code>~/.mem0/history.db</code>，须改服务端后端</div></td>
+      </tr>
+      <tr data-risk="cond">
+        <td><div class="pname">OpenViking</div><div class="pmeta">字节跳动火山引擎</div></td>
+        <td data-label="定位与存储">文件系统范式上下文库（记忆+资源+技能）。RAGFS local/s3 + 向量 local/pgvector/VikingDB</td>
+        <td data-label="能力" class="cap">图 <span class="n">△</span>（弱）· 向量 <span class="y">✓</span><br>稀疏/BM25 视后端</td>
+        <td data-label="部署">中高</td>
+        <td data-label="活跃度">AGPL-3.0，~44.1k★，2026-01 建仓、发版极快</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-cond">默认高 → 低</span><div class="pmeta">S3+pgvector 后低</div></td>
+      </tr>
+      <tr data-risk="cond">
+        <td><div class="pname">Cognee（现状）</div><div class="pmeta">文档/对话 → 知识图谱+向量</div></td>
+        <td data-label="定位与存储">三层可外置 PG/pgvector/Neo4j</td>
+        <td data-label="能力" class="cap">图 <span class="y">✓</span> · 向量 <span class="y">✓</span> · 全文 <span class="n">△</span></td>
+        <td data-label="部署">中高</td>
+        <td data-label="活跃度">Apache-2.0，~33–34k★</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-cond">默认高 → 低</span><div class="pmeta">外置后低</div></td>
+      </tr>
+      <tr data-risk="cond">
+        <td><div class="pname">Letta (MemGPT)</div><div class="pmeta">有状态 Agent 运行时</div></td>
+        <td data-label="定位与存储">记忆块自编辑。Postgres+pgvector（native）/Turbopuffer/Pinecone；本地默认 SQLite</td>
+        <td data-label="能力" class="cap">图 <span class="n">✗</span> · 向量 <span class="y">✓</span></td>
+        <td data-label="部署">高（整套运行时）</td>
+        <td data-label="活跃度">Apache-2.0，~25.8k★；<b>V1 server 已退役</b>，重心转 letta-code（git+Markdown 记忆）</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-mid">中</span><div class="pmeta">且方向已变</div></td>
+      </tr>
+      <tr data-risk="low">
+        <td><div class="pname">LangMem</div><div class="pmeta">LangGraph 长期记忆工具库</div></td>
+        <td data-label="定位与存储">委托 LangGraph BaseStore，生产用 AsyncPostgresStore</td>
+        <td data-label="能力" class="cap">图 <span class="n">✗</span> · 向量 <span class="y">✓</span></td>
+        <td data-label="部署">低（库）</td>
+        <td data-label="活跃度">MIT，~1.7k★；PyPI 最新 0.0.30 为 2025-10-27，节奏慢</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-low">低</span><div class="pmeta">PG store 时；仅适合 LangGraph 栈</div></td>
+      </tr>
+      <tr data-risk="cond">
+        <td><div class="pname">MemOS</div><div class="pmeta">MemTensor ·「记忆操作系统」</div></td>
+        <td data-label="定位与存储">MemCube 多知识库。自托管 Neo4j+Qdrant；图后端含 PolarDB/Postgres(AGE)，向量 Milvus/Qdrant</td>
+        <td data-label="能力" class="cap">图 <span class="y">✓</span> · 向量 <span class="y">✓</span></td>
+        <td data-label="部署">高（双库+重依赖）</td>
+        <td data-label="活跃度">Apache-2.0，~12.7k★，活跃</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-mid">低-中</span><div class="pmeta">研究色彩重、组件多</div></td>
+      </tr>
+      <tr data-risk="cond">
+        <td><div class="pname">MemU</div><div class="pmeta">NevaMind · 个人记忆 wiki</div></td>
+        <td data-label="定位与存储">跨编码 Agent 的个人记忆。SQLite（本地单写）/Postgres+pgvector</td>
+        <td data-label="能力" class="cap">图 <span class="n">✗</span> · 向量 <span class="y">✓</span></td>
+        <td data-label="部署">低</td>
+        <td data-label="活跃度">Apache-2.0 文本（GitHub 识别 NOASSERTION），~14.5k★；已从通用框架转个人/coding-agent 定位</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-mid">中</span><div class="pmeta">定位与团队云服务不匹配</div></td>
+      </tr>
+      <tr data-risk="high">
+        <td><div class="pname">A-MEM</div><div class="pmeta">Zettelkasten 动态链接记忆（论文代码）</div></td>
+        <td data-label="定位与存储">ChromaDB（默认内存、持久化需自接）</td>
+        <td data-label="能力" class="cap">图 <span class="n">△</span>（链接）· 向量 <span class="y">✓</span></td>
+        <td data-label="部署">低</td>
+        <td data-label="活跃度">MIT，~1.2k★；最后提交 2025-12-12，近乎停滞</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-high">高</span><div class="pmeta">且无人维护，不选</div></td>
+      </tr>
+      <tr data-risk="high">
+        <td><div class="pname">Memobase</div><div class="pmeta">用户画像+事件时间线</div></td>
+        <td data-label="定位与存储">FastAPI+Postgres(pgvector)+Redis</td>
+        <td data-label="能力" class="cap">图 <span class="n">✗</span> · 向量 <span class="y">✓</span></td>
+        <td data-label="部署">中</td>
+        <td data-label="活跃度">Apache-2.0，~2.9k★；<b>最后提交 2026-01-11</b>，云服务据报已下线</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-low">低</span><div class="pmeta">但维护风险高，不选</div></td>
+      </tr>
+      <tr data-risk="high">
+        <td><div class="pname">Supermemory</div><div class="pmeta">记忆/上下文引擎+应用</div></td>
+        <td data-label="定位与存储">混合搜索。托管版 Cloudflare+Postgres；本地版单二进制、内嵌图引擎、数据在 <code>~/.supermemory</code> 一目录</td>
+        <td data-label="能力" class="cap">图 <span class="y">✓</span> · 向量 <span class="y">✓</span> · 全文 <span class="y">✓</span></td>
+        <td data-label="部署">本地低 / 企业自托管不清</td>
+        <td data-label="活跃度">MIT（仓库），~32.3k★；自托管 lite 有 1 万文档授权限制的说法</td>
+        <td data-label="JuiceFS 风险"><span class="badge b-mid">中-高</span><div class="pmeta">本地版即文件目录型；企业自托管授权须先谈清</div></td>
+      </tr>
+    </tbody>
+  </table></div>
+
+  <h3>逐项要点</h3>
+  <details><summary>Hindsight — 架构上最对题，但要验三件事</summary><div class="dbody">
+    它明确拒绝多存储扇出，向量/BM25/图/时间全压一个 Postgres，等于把 Cognee 三层运维合并成一个托管 PG。风险是年轻、星数暴涨的真实性、以及 benchmark 多为自报。POC 时重点验：<b>中文抽取质量、reflect 延迟/成本、PG 规模上限</b>。<span class="src">来源：<a href="https://lossless-group.github.io/context-v-corpus/corpus/hindsight/">lossless-group 语料走读</a>（索引）</span>
+  </div></details>
+  <details><summary>Graphiti — 语义上最接近 Cognee 的替代</summary><div class="dbody">
+    若你们重度依赖 Cognee 的实体关系与「事实随时间失效」（<code>valid_at/invalid_at</code> 双时态），它是语义上最接近的替代。代价：Neo4j 运维（或 FalkorDB，Redis 系、内存型，数据目录同样要块存储）、用户/会话/权限层自建。Zep 商业版（自有图库 Konig）可作为托管备选。<span class="src">来源：<a href="https://github.com/getzep/graphiti">github.com/getzep/graphiti</a></span>
+  </div></details>
+  <details><summary>Mem0 — 最省事，但图没了</summary><div class="dbody">
+    若记忆主要是「用户偏好/事实」而非文档知识图谱，它最省事；但注意 2026 年开源版已移除图记忆、写路径改 ADD-only，与 Cognee 的图模型差异最大，迁移时关系信息会丢失。<span class="src">来源：<a href="https://llms-technical-reviews.com/p/mem0/">llms-technical-reviews.com</a>（索引）</span>
+  </div></details>
+  <details><summary>Letta / LangMem — 一个方向变了，一个绑生态</summary><div class="dbody">
+    Letta 的记忆块（core/recall/archival）理念好，但它是 Agent 运行时而非记忆库；且 V1 server 退役、letta-code 转向 git Markdown 记忆，此时入场等于押注其新方向，不适合「只换记忆层」。<span class="src">来源：<a href="https://aiagentmemory.org/articles/letta-ai-guide/">aiagentmemory.org</a>（索引）</span><br>
+    LangMem 存储委托 Postgres 时天然避坑，但它是工具库不是服务，非 LangGraph 栈要自建抽取/调度/服务层，且发版停滞一年。<span class="src">来源：<a href="https://github.com/langchain-ai/langmem">github.com/langchain-ai/langmem</a></span>
+  </div></details>
+  <details><summary>MemOS / MemU — 过重或错位</summary><div class="dbody">
+    MemOS 组件最重（Neo4j+Qdrant+调度器），适合做研究对比不适合做生产底座 <span class="infer">推断</span>；MemU 已转个人编码助手记忆，团队云场景错位。<span class="src">来源：<a href="https://github.com/MemTensor/MemOS">github.com/MemTensor/MemOS</a>；<a href="https://github.com/NevaMind-AI/memU">github.com/NevaMind-AI/memU</a></span>
+  </div></details>
+  <details><summary>A-MEM / Memobase — 维护停滞，直接排除</summary><div class="dbody">
+    架构不差但维护停滞（分别约 12 个月、11 个月无提交），生产选型直接排除。<span class="src">来源：<a href="https://github.com/agiresearch/A-mem">github.com/agiresearch/A-mem</a>；<a href="https://github.com/memodb-io/memobase">github.com/memodb-io/memobase</a>（索引）</span>
+  </div></details>
+  <details><summary>Supermemory — 产品力高，但「开源」边界模糊</summary><div class="dbody">
+    仓库 MIT、本地单二进制是内嵌图引擎+单目录（放 JuiceFS 同坑）、完整自托管走企业包。除非接受托管 API 或谈清企业授权，否则不作为自托管底座。<span class="src">来源：<a href="https://github.com/supermemoryai/supermemory">github.com/supermemoryai/supermemory</a>（索引）</span>
+  </div></details>
+</section>
+
+<!-- ================= 落地方案 ================= -->
+<section id="plans">
+  <div class="sec-head"><span class="sec-num">05</span><h2>落地方案：按你们的优先级选</h2></div>
+  <p class="sec-sub"><b>判定原则</b> <span class="infer">推断</span>：天然避坑 = 应用无状态 + 状态在服务端数据库（Postgres/Neo4j/Qdrant 托管或块存储）+ 原始文件在对象存储。踩坑 = 任何嵌入式 DB 文件（SQLite/RocksDB/Chroma 本地/LanceDB 本地/Kuzu）落在 JuiceFS/NFS 上，尤其多副本共享。注意：把 Postgres/Neo4j/Qdrant 自己的数据目录放 JuiceFS 同样是坑（它们也用 mmap/WAL/文件锁）；数据库要么用云托管，要么 PVC 用块存储（RWO），JuiceFS 只承担原始文档、导出备份、冷数据、跨节点共享只读文件。</p>
+
+  <div class="scen-btns" role="group" aria-label="选择落地方案">
+    <button type="button" data-scen="a" aria-pressed="true">A · 图+向量都要（首选）</button>
+    <button type="button" data-scen="b" aria-pressed="false">B · 图谱语义优先</button>
+    <button type="button" data-scen="c" aria-pressed="false">C · 事实型记忆优先</button>
+    <button type="button" data-scen="d" aria-pressed="false">D · 零迁移修复</button>
+    <button type="button" data-scen="ov" aria-pressed="false">坚持 OpenViking</button>
+  </div>
+  <div class="scen-panel" id="scen-panel" aria-live="polite"></div>
+</section>
+
+<!-- ================= 迁移 ================= -->
+<section id="migration">
+  <div class="sec-head"><span class="sec-num">06</span><h2>迁移成本：从 Cognee 迁出</h2></div>
+  <p>数据模型差异 <span class="fact">事实</span>+<span class="infer">推断</span>：Cognee 是 dataset 隔离的实体-关系图 + chunk 向量 + 原始文件；Hindsight 是分型事实+链接；Graphiti 是 episode→实体/事实边（双时态）；Mem0 是原子事实条目；OpenViking 是文件树+L0/L1 摘要。<b>没有任何一家能无损导入 Cognee 的图</b>：实体类型、边标签、ontology、provenance 都会在转换中丢失或变形；embedding 模型/维度不同则必须全量重嵌。</p>
+  <h3>现实路径 <span class="infer">推断</span></h3>
+  <div class="steps">
+    <div class="step"><div class="sn">1</div><div><h4>保原始层</h4><p><code>DATA_ROOT_DIRECTORY</code> 的原始文件/文本是<b>唯一可无损迁移资产</b>，先盘点完整性；图与向量视为可重建的派生数据。</p></div></div>
+    <div class="step"><div class="sn">2</div><div><h4>重放而非搬运</h4><p>把原始文档/对话按时间重放到新系统重新抽取（LLM 成本 = 全量 cognify 一遍），用新系统的抽取结果为准；<b>不要写图-to-图转换器</b>，除非图里有人工标注/ontology 资产——有的话单独评估。</p></div></div>
+    <div class="step"><div class="sn">3</div><div><h4>双写与影子评估</h4><p>新旧并行写入、离线对比召回（准备 50–200 条真实查询的标注集），达标后切读流量，旧系统只读保留一个周期。</p></div></div>
+  </div>
+  <h3>工作量量级 <span class="infer">推断，须按数据量校准</span></h3>
+  <div class="effort">
+    <div class="row"><span>方案 D：Cognee 三层外置</span><div class="bar"><div class="fill" style="width:8%"></div></div><span class="val">2–5 人日</span></div>
+    <div class="row"><span>POC（部署+小样本重放+评估）</span><div class="bar"><div class="fill" style="width:28%"></div></div><span class="val">1–2 人周</span></div>
+    <div class="row"><span>生产迁移（全量重放/双写/权限/监控）</span><div class="bar"><div class="fill" style="width:85%"></div></div><span class="val">3–6 人周</span></div>
+    <div class="row"><span>选 OpenViking 的额外成本</span><div class="bar"><div class="fill" style="width:16%"></div></div><span class="val">+约 1 人周</span></div>
+    <p class="small" style="margin:12px 0 0">文档量 / LLM 抽取吞吐是主要变量。OpenViking 的额外一周含 AGPL 评估与 S3/pgvector 部署调优。条形为相对量级示意，非精确估算。</p>
+  </div>
+</section>
+
+<!-- ================= 未验证 ================= -->
+<section id="unverified">
+  <div class="sec-head"><span class="sec-num">07</span><h2>未验证事项（下结论前先看这里）</h2></div>
+  <div class="card">
+    <ul class="tight" style="margin:0">
+      <li>你们现网 Cognee 的具体配置（是否默认嵌入式栈、副本数、JuiceFS 元数据引擎与挂载参数、报错日志）未知，根因归因是机制推断，未实测复现。</li>
+      <li>未检索到 OpenViking 针对 JuiceFS 的官方说明/已知 issue；NAS 结论类推 JuiceFS 属推断。OpenViking 本地向量后端 RocksDB 细节来自 Helm chart 索引，未读源码确认版本与参数。</li>
+      <li>各项目星数/最近提交为 2026-12 下旬第三方索引快照（Hindsight 星数各源差异大），非 GitHub 实时值；许可证以仓库标注为准，Supermemory 自托管授权、MemU 许可证识别异常须以官方文本/商务确认。</li>
+      <li>各系统中文抽取/召回质量、benchmark 真实性未独立验证；本报告未做安装实测。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ================= 来源 ================= -->
+<section id="sources">
+  <div class="sec-head"><span class="sec-num">08</span><h2>来源</h2></div>
+  <h3>一手（官方文档 / GitHub，2026-12-28 读取）</h3>
+  <ul class="src-list">
+    <li>Cognee Store Configurations — <a href="https://docs.cognee.ai/guides/store-configurations">docs.cognee.ai/guides/store-configurations</a></li>
+    <li>Cognee S3 Storage — <a href="https://docs.cognee.ai/guides/s3-storage">docs.cognee.ai/guides/s3-storage</a></li>
+    <li>OpenViking Architecture &amp; Storage — <a href="https://docs.openviking.ai/en/concepts/architecture">docs.openviking.ai/en/concepts/architecture</a></li>
+    <li>OpenViking Self-Hosted Deployment — <a href="https://docs.openviking.ai/en/operate/deployment/self-hosted">docs.openviking.ai/en/operate/deployment/self-hosted</a></li>
+    <li>JuiceFS POSIX Compatibility — <a href="https://juicefs.com/docs/cloud/reference/posix_compatibility/">juicefs.com/docs/cloud/reference/posix_compatibility/</a></li>
+    <li>JuiceFS Cache — <a href="https://juicefs.com/docs/community/guide/cache/">juicefs.com/docs/community/guide/cache/</a></li>
+    <li>SQLite WAL — <a href="https://sqlite.org/wal.html">sqlite.org/wal.html</a>；SQLite over network — <a href="https://a1.sqlite.org/useovernet.html">a1.sqlite.org/useovernet.html</a></li>
+    <li>Graphiti — <a href="https://github.com/getzep/graphiti">github.com/getzep/graphiti</a></li>
+    <li>LangMem — <a href="https://github.com/langchain-ai/langmem">github.com/langchain-ai/langmem</a></li>
+    <li>MemOS — <a href="https://github.com/MemTensor/MemOS">github.com/MemTensor/MemOS</a></li>
+    <li>MemU — <a href="https://github.com/NevaMind-AI/memU">github.com/NevaMind-AI/memU</a></li>
+    <li>A-MEM — <a href="https://github.com/agiresearch/A-mem">github.com/agiresearch/A-mem</a></li>
+    <li>Memobase — <a href="https://github.com/memodb-io/memobase">github.com/memodb-io/memobase</a></li>
+    <li>Supermemory — <a href="https://github.com/supermemoryai/supermemory">github.com/supermemoryai/supermemory</a></li>
+  </ul>
+  <h3>二手 / 索引（星数、活跃度、源码走读，2026-12-28 检索）</h3>
+  <ul class="src-list">
+    <li><a href="https://llms-technical-reviews.com/p/mem0/">llms-technical-reviews.com/p/mem0/</a></li>
+    <li><a href="https://lossless-group.github.io/context-v-corpus/corpus/hindsight/">lossless-group.github.io/context-v-corpus/corpus/hindsight/</a></li>
+    <li><a href="https://lossless-group.github.io/context-v-corpus/corpus/openviking/">lossless-group.github.io/context-v-corpus/corpus/openviking/</a></li>
+    <li><a href="https://aiagentmemory.org/articles/letta-ai-guide/">aiagentmemory.org/articles/letta-ai-guide/</a></li>
+    <li><a href="https://reporadar.spreix.com/repos/volcengine/OpenViking">reporadar.spreix.com/repos/volcengine/OpenViking</a></li>
+    <li><a href="https://plori.ai/blog/juicefs-metadata-postgres-to-redis">plori.ai/blog/juicefs-metadata-postgres-to-redis</a></li>
+    <li><a href="https://github.com/irresi/awesome-agentic-knowledge-base/blob/HEAD/surveys/MemTensor__MemOS.md">github.com/irresi/awesome-agentic-knowledge-base（MemOS 调研）</a></li>
+    <li><a href="https://agentsystems.blog/memobase-review">agentsystems.blog/memobase-review</a></li>
+    <li><a href="https://www.memoryatlas.dev/frameworks/a-mem">memoryatlas.dev/frameworks/a-mem</a></li>
+  </ul>
+</section>
+
+<footer>
+  <p>调研日期 2026-12-28（Asia/Shanghai）。星数与活跃度为 2026 年 12 月下旬索引快照，可能已变化；未在你们环境实测，任何方案落地前先做 POC 压测，并确认现网 Cognee 的实际配置与副本形态。</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var SCEN = {
+    a: {
+      title: "方案 A（首选）：Hindsight + 云托管 Postgres(pgvector)",
+      arch: "Agent → Hindsight 服务（无状态，可多副本）\n        └→ Postgres + pgvector（向量/BM25/图/时间全在这）\nJuiceFS → 只存原始文档与备份",
+      body: "<p>图+向量都要时的首选：运维面最小，一个托管 PG 替代 Cognee 的三层存储。或用块存储 PVC 自建 PG。</p><p><b>下一步：</b>先做 2 周 POC，对比 Cognee 现网召回质量再定；POC 重点验中文抽取质量、reflect 延迟/成本、PG 规模上限。禁用其内嵌 pg0 放上 JuiceFS。</p>"
+    },
+    b: {
+      title: "方案 B：Graphiti + Neo4j（图谱语义优先）",
+      arch: "Agent → Graphiti（+ 自建薄服务：会话/用户/权限）\n        └→ Neo4j（AuraDB 托管 或 块存储自建）\nJuiceFS → 只存原始文档与备份",
+      body: "<p>与 Cognee 的实体-关系模型最接近，双时态事实（valid_at/invalid_at）成熟。代价是自运维图库，且用户/会话层要自己补一层薄服务。</p><p><b>注意：</b>FalkorDB 是 Redis 系内存型，数据目录同样要块存储；不要用嵌入式 Relate/Kuzu 模式上共享文件系统。Zep 商业版（自有图库 Konig）可作为托管备选。</p>"
+    },
+    c: {
+      title: "方案 C：Mem0 server + pgvector（事实型记忆优先）",
+      arch: "Agent → Mem0 server（无状态）\n        └→ pgvector（可与现有 PG 合并）\nJuiceFS → 只存原始文档与备份",
+      body: "<p>记忆主要是「用户偏好/事实」时最省事，生态最大。明确改掉默认 SQLite history（<code>~/.mem0/history.db</code>）与本地 Qdrant 路径（<code>/tmp/qdrant</code>），换服务端后端。</p><p><b>代价：</b>开源版图记忆已移除、写路径改 ADD-only，与 Cognee 图模型差异最大，迁移时关系信息会丢失。</p>"
+    },
+    d: {
+      title: "方案 D（零迁移修复）：保留 Cognee，三层外置",
+      arch: "Agent → Cognee（无状态，可多副本）\n        ├→ Postgres（关系层）\n        ├→ pgvector（向量层）\n        └→ Neo4j（图层）\nDATA_ROOT → S3 / JuiceFS（只放原始文件）\nSYSTEM_ROOT → 不再落 JuiceFS",
+      body: "<p>成本最低的路线（约 2–5 人日），也是换库方案的对照组与回退路线。官方称之为 “usual production shape”。</p><p><b>先确认：</b>当初出问题时是否用的默认嵌入式栈、多副本是否共享同一 <code>SYSTEM_ROOT_DIRECTORY</code>。若功能本身满意，这条路可能直接解决问题，无需承担 3–6 人周的迁移成本。</p>"
+    },
+    ov: {
+      title: "坚持 OpenViking：五条规避清单",
+      arch: "storage.agfs.backend = s3（对象存储直连）\nstorage.vectordb.backend = pgvector（或 VikingDB）\nQueueFS / usage_audit → PostgreSQL 后端\nworkspace → 块存储 RWO PVC\nJuiceFS → 只做 ovpack 备份与冷存",
+      body: "<ol style='margin:0;padding-left:20px;color:var(--muted);font-size:14.5px;line-height:1.85'>" +
+        "<li><b style='color:var(--ink)'>内容层</b>：<code>storage.agfs.backend = s3</code>（S3/OSS/MinIO 兼容对象存储直连），不要 localfs 指向 JuiceFS；或主后端放块存储 PVC、JuiceFS/S3 作为 <code>agfs.backups</code> 异步备份（multi-write）。</li>" +
+        "<li><b style='color:var(--ink)'>向量层</b>：<code>storage.vectordb.backend = pgvector</code>（已有 PG 时）或 VikingDB；禁用 <code>local/cuvs</code> 上共享存储。注意切换向量后端不自动迁移存量向量，需 reindex/OVPack 迁移。</li>" +
+        "<li><b style='color:var(--ink)'>队列/审计</b>：QueueFS 与 usage_audit 切 PostgreSQL 后端，或每副本独立本地路径；多副本时 <code>server.temp_upload.default_mode=\"shared\"</code>，NAS 场景才用 <code>local_to_nas</code>。</li>" +
+        "<li><b style='color:var(--ink)'>workspace</b>：即使后端外置，workspace 仍有锁文件/临时文件，放块存储 RWO PVC，单副本起步验证，再扩多副本；JuiceFS 只做 ovpack 备份与原始资源冷存。</li>" +
+        "<li><b style='color:var(--ink)'>版本治理</b>：锁定版本、升级前备份（本地格式单向兼容问题提示其升级风险）、AGPL 法务确认、中文 embedding/VLM 成本评估（每文件/目录生成 L0/L1 需 VLM 调用，文档量大时成本显著）。</li></ol>"
+    }
+  };
+  var panel = document.getElementById("scen-panel");
+  var btns = document.querySelectorAll(".scen-btns button");
+  function show(key){
+    var s = SCEN[key];
+    panel.innerHTML = "<h3>" + s.title + "</h3><div class='arch'>" + s.arch + "</div>" + s.body;
+    btns.forEach(function(b){ b.setAttribute("aria-pressed", b.dataset.scen === key ? "true" : "false"); });
+  }
+  btns.forEach(function(b){ b.addEventListener("click", function(){ show(b.dataset.scen); }); });
+  show("a");
+
+  var fbtns = document.querySelectorAll(".filters button");
+  var rows = document.querySelectorAll("#cmp-body tr");
+  fbtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var f = b.dataset.filter;
+      fbtns.forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      rows.forEach(function(r){
+        r.classList.toggle("dim", f !== "all" && r.dataset.risk !== f);
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>SOC Agent 记忆层调研报告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#edf0f2; --panel:#ffffff; --panel2:#f4f7f8; --ink:#13212e; --muted:#5a6b78;
+  --line:#d3dde2; --teal:#0b7285; --teal-soft:#e0f0f2; --amber:#9a6206; --amber-soft:#fbf0d9;
+  --red:#a83a2a; --red-soft:#f9e8e4; --hero:#0e1b26; --hero-ink:#eaf2f5; --hero-muted:#9db4c0;
+  --shadow:0 1px 2px rgba(19,33,46,.06),0 8px 28px rgba(19,33,46,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0b1219;--panel:#121e29;--panel2:#16242f;--ink:#e6eef3;--muted:#9db0bc;--line:#263846;
+  --teal:#3fb6c9;--teal-soft:#12303a;--amber:#e0aa4e;--amber-soft:#33270f;--red:#e08a76;--red-soft:#38201b;
+  --hero:#0a1620;--shadow:none;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:16px;line-height:1.75;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+a{color:var(--teal);text-underline-offset:3px;word-break:break-all}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px 72px}
+
+/* hero */
+.hero{background:var(--hero);color:var(--hero-ink);margin:0 -20px;padding:44px 20px 36px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(rgba(120,180,200,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,180,200,.07) 1px,transparent 1px);
+  background-size:44px 44px;pointer-events:none}
+.hero>*{position:relative;max-width:1140px;margin-left:auto;margin-right:auto}
+.hero .kicker{font-family:"IBM Plex Mono",monospace;font-size:12.5px;letter-spacing:.14em;color:#5fc4d4;text-transform:uppercase}
+.hero h1{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(30px,5.4vw,52px);line-height:1.22;margin:14px auto 16px}
+.hero .lede{font-size:17px;color:var(--hero-muted);max-width:820px;margin:0 auto 0 0}
+.hero .lede strong{color:var(--hero-ink)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.meta span{font-family:"IBM Plex Mono",monospace;font-size:12.5px;border:1px solid #2c4557;border-radius:999px;padding:6px 12px;color:#c4d6df}
+.verdict{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.verdict div{border:1px solid #2c4557;border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.03)}
+.verdict b{display:block;font-size:16.5px;margin-bottom:6px;color:#fff}
+.verdict p{margin:0;font-size:14px;line-height:1.65;color:var(--hero-muted)}
+.verdict .n{font-family:"IBM Plex Mono",monospace;color:#5fc4d4;font-size:12px;letter-spacing:.12em}
+
+/* nav */
+nav.toc{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(10px);margin:0 -20px;padding:10px 20px;border-bottom:1px solid var(--line)}
+nav.toc .inner{max-width:1140px;margin:0 auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav.toc .inner::-webkit-scrollbar{display:none}
+nav.toc a{flex:0 0 auto;color:var(--muted);text-decoration:none;font-size:14px;padding:9px 13px;border-radius:999px;min-height:38px;display:flex;align-items:center}
+nav.toc a:hover{color:var(--ink);background:var(--panel2)}
+
+section{margin-top:52px;scroll-margin-top:76px}
+.sec-head{display:flex;align-items:baseline;gap:14px;border-bottom:2px solid var(--ink);padding-bottom:10px;margin-bottom:20px}
+.sec-head .no{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--teal);font-weight:600}
+.sec-head h2{font-family:"Noto Serif SC",serif;font-weight:900;font-size:clamp(22px,3.4vw,30px);margin:0;line-height:1.3}
+.sec-head p{margin:0 0 0 auto;color:var(--muted);font-size:14px;text-align:right;max-width:420px}
+p.intro{max-width:860px;color:var(--muted)}
+p.intro strong{color:var(--ink)}
+
+/* evidence legend */
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.legend div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.legend b{color:var(--ink);display:block;font-size:14px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.d1{background:#0b7285}.d2{background:#5b8fb9}.d3{background:#c08a2d}.d4{background:#b3402e}
+
+/* mapping */
+.map{display:grid;grid-template-columns:1fr 44px 1fr;gap:0;align-items:stretch;margin-top:8px}
+.map .col{display:flex;flex-direction:column;gap:10px}
+.map .cell{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;flex:1}
+.map .cell b{font-size:15.5px}
+.map .cell p{margin:3px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6}
+.map .colhead{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.map .arrows{display:flex;flex-direction:column;justify-content:space-around;align-items:center;color:var(--teal);font-size:20px}
+.map .target .cell{border-color:var(--teal);background:var(--teal-soft)}
+.map .target .cell p{color:var(--muted)}
+.note{background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 35%,transparent);
+  border-radius:12px;padding:14px 18px;font-size:14.5px;margin-top:16px}
+.note b{color:var(--amber)}
+
+/* deep dive cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px;box-shadow:var(--shadow)}
+.card.wide{grid-column:1/-1}
+.card .tag{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.1em;color:var(--teal);text-transform:uppercase}
+.card h3{margin:6px 0 4px;font-size:19px;line-height:1.4}
+.card h3 .en{color:var(--muted);font-weight:500;font-size:15px}
+.card p{margin:8px 0;font-size:14.5px;color:var(--muted)}
+.card p strong{color:var(--ink)}
+.card ul{margin:8px 0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.card li{margin:4px 0}
+.card li strong{color:var(--ink)}
+.card .borrow{margin-top:12px;background:var(--teal-soft);border-radius:10px;padding:11px 14px;font-size:14px}
+.card .borrow b{color:var(--teal)}
+.card .src{margin-top:12px;font-size:13px;color:var(--muted)}
+.warn-inline{color:var(--red);font-weight:600}
+
+/* controls + tables */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 14px}
+.controls input[type=search]{flex:1 1 260px;min-height:44px;border:1px solid var(--line);border-radius:12px;
+  background:var(--panel);color:var(--ink);padding:10px 14px;font-size:15px;font-family:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:8px 15px;border-radius:999px;border:1px solid var(--line);
+  background:var(--panel);color:var(--muted);font-size:14px;cursor:pointer;font-family:inherit}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.count{font-family:"IBM Plex Mono",monospace;font-size:13px;color:var(--muted)}
+.tablebox{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;line-height:1.65}
+thead th{position:sticky;top:58px;background:var(--panel2);text-align:left;padding:12px 14px;
+  font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.06em;color:var(--muted);
+  border-bottom:1px solid var(--line);z-index:5}
+tbody th,tbody td{padding:14px;vertical-align:top;border-bottom:1px solid var(--line);color:var(--muted)}
+tbody th{color:var(--ink);font-size:14.5px;min-width:150px;text-align:left}
+tbody tr:last-child th,tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td,tbody tr:hover th{background:var(--panel2)}
+td strong,th strong{color:var(--ink)}
+td a{font-size:12.5px}
+.empty{display:none;padding:28px;text-align:center;color:var(--muted)}
+
+/* dimensions */
+.dims{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.dim{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.dim h3{margin:0 0 8px;font-size:16.5px}
+.dim h3 .mono{color:var(--teal);font-size:12.5px;margin-right:8px}
+.dim p{margin:0;font-size:14.5px;color:var(--muted)}
+.dim p strong{color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.panel h3{margin:0 0 10px;font-size:16.5px}
+.panel ul{margin:0;padding-left:20px;font-size:14.5px;color:var(--muted)}
+.panel li{margin:6px 0}
+.panel li strong{color:var(--ink)}
+
+/* poisoning */
+.alert{background:var(--red-soft);border:1px solid color-mix(in srgb,var(--red) 35%,transparent);
+  border-radius:16px;padding:22px 24px}
+.alert h3{margin:0 0 8px;color:var(--red);font-size:18px}
+.alert p,.alert li{font-size:14.5px;color:var(--muted)}
+.alert strong{color:var(--ink)}
+.alert ul{margin:8px 0;padding-left:20px}
+
+/* recommendations */
+.prio{margin-top:26px}
+.prio-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.prio-head .badge{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13px;padding:5px 12px;border-radius:8px}
+.p0 .badge{background:var(--red);color:#fff}
+.p1 .badge{background:var(--amber);color:#fff}
+.p2 .badge{background:var(--teal);color:#fff}
+.prio-head h3{margin:0;font-size:18px}
+.prio-head span{color:var(--muted);font-size:14px}
+ol.recs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;counter-reset:rec}
+ol.recs[start="6"]{counter-reset:rec 5}
+ol.recs[start="11"]{counter-reset:rec 10}
+ol.recs li{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 20px 16px 64px;position:relative}
+ol.recs li::before{counter-increment:rec;content:counter(rec);position:absolute;left:18px;top:15px;
+  width:30px;height:30px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:600}
+ol.recs b.t{font-size:16px}
+ol.recs .from{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--teal);margin-left:8px}
+ol.recs p{margin:5px 0 0;font-size:14.5px;color:var(--muted)}
+ol.recs p strong{color:var(--ink)}
+.copybar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:22px}
+.btn{min-height:44px;padding:10px 20px;border-radius:12px;border:1px solid var(--ink);
+  background:var(--ink);color:var(--bg);font-size:15px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.copybar .hint{font-size:13.5px;color:var(--muted)}
+
+.notfit li::marker{color:var(--red)}
+footer{margin-top:60px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:13.5px}
+footer ul{padding-left:20px}
+footer li{margin:5px 0}
+
+@media (max-width:860px){
+  nav.toc{position:static}
+  nav.toc .inner{flex-wrap:wrap;overflow-x:visible}
+  nav.toc a{padding:8px 11px}
+  .verdict{grid-template-columns:1fr}
+  .legend{grid-template-columns:1fr 1fr}
+  .cards,.dims,.two{grid-template-columns:1fr}
+  .sec-head{flex-wrap:wrap}
+  .sec-head p{margin-left:0;text-align:left}
+  .map{grid-template-columns:1fr}
+  .map .arrows{flex-direction:row;padding:4px 0}
+  .map .arrows span{transform:rotate(90deg)}
+  thead{display:none}
+  table,tbody,tr,th,td{display:block;width:100%}
+  tbody tr{padding:8px 0;border-bottom:1px solid var(--line)}
+  tbody th,tbody td{border-bottom:none;padding:7px 16px;min-width:0}
+  tbody th{font-size:16px;padding-top:14px}
+  tbody td::before{content:attr(data-label);display:block;font-family:"IBM Plex Mono",monospace;
+    font-size:11.5px;letter-spacing:.08em;color:var(--teal);margin-bottom:2px}
+}
+@media print{
+  nav.toc,.controls,.copybar{display:none}
+  body{background:#fff}
+  .hero{margin:0}
+  section{margin-top:32px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">AI SOC · Memory Layer Research</div>
+  <h1>各家 SOC 厂商的 Agent<br>记忆层是怎么设计的</h1>
+  <p class="lede">调研国际 22 家、国内 14 家厂商的公开资料（官方文档/博客/白皮书/第三方评测），目的是给 MiSOC 告警调查 Agent 的记忆改造找参照——即把同事的 <strong>xBrain</strong>（PostgreSQL + pgvector 四层记忆、单租户自用）改造成能扛 SOC 场景的形态。</p>
+  <div class="meta">
+    <span>调研日期 2026-12-28</span><span>国际 22 家 · 国内 14 家</span>
+    <span>未做登录后验证</span><span>准确率/降噪率除注明外均为厂商宣称、未独立验证</span>
+  </div>
+  <div class="verdict">
+    <div><span class="n">结论 01</span><b>行业已从 RAG 知识库转向显式记忆层</b>
+      <p>但公开深度两极分化：初创（Torq、Simbian、Prophet、Dropzone、Command Zero、Intezer）把记忆当卖点、披露最细；大厂多只披露插件/图谱/案件上下文，写入、衰减、冲突机制基本未公开。国内普遍是「安全大模型 + 知识库/知识图谱 + RAG + 智能体」，记忆分层与学习闭环细节未公开。</p></div>
+    <div><span class="n">结论 02</span><b>xBrain 的四层骨架方向是对的</b>
+      <p>行业共识架构正好映射到现有四层：权威事实层 ≈ 环境图 + 组织知识，情景记忆 ≈ 历史先例 + 反馈，工作上下文 ≈ 调查工作记忆，文档层 ≈ 组织知识的原始材料。缺的不是层，是每层里的 SOC 专属机制。</p></div>
+    <div><span class="n">结论 03</span><b>单租户自研选「检索 + 审批」，不选「训练模型」</b>
+      <p>最大分歧在学习方式：检索时注入先例（Dropzone/Radiant/多数 RAG）vs 训练每租户模型（Torq Reflex、专家反馈训练、UEBA 基线）；写入自动沉淀 vs 审批后生效。前一条路线成本与风险都远低于后一条。</p></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="目录"><div class="inner">
+  <a href="#mapping">共识映射</a><a href="#deep">七家深挖</a><a href="#intl">国际厂商表</a>
+  <a href="#cn">国内厂商表</a><a href="#dims">七个维度</a><a href="#poison">记忆投毒</a>
+  <a href="#recs">改造清单 P0–P2</a><a href="#notfit">不适合照搬</a><a href="#unknown">未公开清单</a>
+</div></nav>
+
+<section id="mapping">
+  <div class="sec-head"><span class="no">01</span><h2>行业共识 → xBrain 四层映射</h2>
+    <p>成熟披露呈四分法，外加行为基线这种「统计记忆」</p></div>
+  <p class="intro">把各家披露拼起来，共识架构是五件东西：<strong>当前环境图、历史案件/先例、组织知识/指导、分析师反馈闭环、调查工作记忆</strong>。它们与 xBrain 现有四层的对应关系如下——改造的重点是在每层补 SOC 机制，而不是推倒重来。</p>
+  <div class="legend" aria-label="证据分级">
+    <div><b><span class="dot d1"></span>官方技术文档</b>可验证细节，证据最强（如 Elastic、Google ECG、阿里云架构文档全文）。</div>
+    <div><b><span class="dot d2"></span>官方博客 / 产品页</b>官方宣称，机制可信、效果数字存疑。</div>
+    <div><b><span class="dot d3"></span>第三方评测 / 转述</b>含竞对对比文，立场需打折（如 Intezer 对 Dropzone 的批评）。</div>
+    <div><b><span class="dot d4"></span>营销数字</b>无数据集、无方法论的准确率/降噪率，一律标注未独立验证。</div>
+  </div>
+  <div style="height:22px"></div>
+  <div class="map">
+    <div class="col">
+      <div class="colhead">行业共识（五件）</div>
+      <div class="cell"><b>① 当前环境图</b><p>资产/账号/IP 实体解析 + 业务重要性（Torq Context Graph、Google ECG、Simbian Assets/Identities、Vectra 实体归因）</p></div>
+      <div class="cell"><b>② 历史案件 / 先例记忆</b><p>相似案件召回（Torq Recall、Simbian Decisions、Dropzone 历史、Intezer Org Brain）</p></div>
+      <div class="cell"><b>③ 组织知识 / 指导</b><p>SOP、例外、白名单模式（Prophet guidance、Simbian Skills、Microsoft Promptbook、Command Zero 问题库）</p></div>
+      <div class="cell"><b>④ 分析师反馈闭环</b><p>确认/纠正 → 蒸馏为事实或训练信号</p></div>
+      <div class="cell"><b>⑤ 调查工作记忆</b><p>问题、证据、假设、工具轨迹（Command Zero / Prophet 全记录）</p></div>
+    </div>
+    <div class="arrows" aria-hidden="true"><span>→</span><span>→</span><span>→</span><span>→</span></div>
+    <div class="col target">
+      <div class="colhead">xBrain 现有四层</div>
+      <div class="cell"><b>权威事实层</b><p>≈ ① 环境图 + ③ 组织知识。已有版本与冲突审批——这一点反而领先于多数厂商的公开实践。缺：实体解析/别名合并、timed 属性、来源分级。</p></div>
+      <div class="cell"><b>情景记忆层</b><p>≈ ② 先例 + ④ 反馈。已有去重与离线合并。缺：observable 精确匹配通道、冲突先例降置信、活案件重开。</p></div>
+      <div class="cell"><b>文档层</b><p>≈ ③ 的原始材料。缺：required（必注入）vs 按需检索分级、适用场景与输出字段元数据。</p></div>
+      <div class="cell"><b>工作上下文层（TTL）</b><p>≈ ⑤ 调查工作记忆。缺：召回命中/采纳记录，供离线评估记忆到底有没有用。</p></div>
+    </div>
+  </div>
+  <div class="note"><b>一个提醒：</b>行为基线（Darktrace pattern of life、UEBA、Abnormal 身份基线）是第五种「统计记忆」，与文本记忆性质不同。它适合作为特征注入（prevalence、偏离分），不适合替代规则做裁决者——与现有规则告警体系冲突且漂移不可控。</div>
+</section>
+
+<section id="deep">
+  <div class="sec-head"><span class="no">02</span><h2>七家深挖：最值得抄的具体设计</h2>
+    <p>披露最细、且能落到 PG 实现的七家</p></div>
+  <div class="cards">
+
+    <article class="card wide">
+      <span class="tag">先例召回 · 官方全文</span>
+      <h3>Torq SOC Brain <span class="en">Context Graph + Memory Layer 三件套</span></h3>
+      <p><strong>Context Graph</strong> 是「当前真相」：身份/资产/网络/政策/裁决都是一等对象，事实带时间、来源、权限、决策理由；实体解析把 Okta/Entra/Slack/Workday/HR 的同一人汇成一个用户节点。记忆层三件套：</p>
+      <ul>
+        <li><strong>Recall（先例推理）</strong>：先做确定性 observable 精确重叠检索（IP/hash/URL/host/email），按重叠 + 新近排序，再用语义 LLM 判断先例适用性、<strong>识别冲突先例、调置信、引用先例</strong>。</li>
+        <li><strong>Reflex（每租户模型）</strong>：持续训练于确认裁决/纠正，校准置信，高置信直通、低置信升级。Recall 与 Reflex 不一致本身就是升级信号。</li>
+        <li><strong>Retrospect（冷启动）</strong>：导入部署前的历史案件，解决第一天没记忆的问题。</li>
+      </ul>
+      <p>租户隔离、不训共享模型、裁决可溯源到图事实/先例/Reflex 信号；存储引擎未公开。SOC Brain 于 2026-07-28 发布（官方通稿）。</p>
+      <div class="borrow"><b>抄什么：</b>「确定性 observable 匹配优先于纯语义相似 + 先例引用 + 冲突先例降置信」——这是整份调研里最值得借鉴的单个设计，PG 索引即可实现。Reflex 的自训练版本先不抄（见 P2-11 的廉价版）。</div>
+      <p class="src">来源：<a href="https://torq.io/context-graph-and-memory/" target="_blank" rel="noopener">torq.io/context-graph-and-memory</a>【官方，全文】；<a href="https://torq.io/news/soc-brain/" target="_blank" rel="noopener">2026-07-28 SOC Brain 发布</a>【官方通稿】</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">写入审批 · 官方全文</span>
+      <h3>Simbian Context Lake <span class="en">四层 + 统一审批队列</span></h3>
+      <p>四层：<strong>Assets</strong>（价值）/ <strong>Identities</strong>（归属）/ <strong>Processes</strong>（SOP → 调查步）/ <strong>Decisions</strong>（历史裁决纠正）；并区分 Skills（结构化 playbook/查询表）与 Memories（小事实）。一条模式级条目覆盖整类情况，而不是逐 IP 例外。</p>
+      <ul>
+        <li>Agent/分析师/工单/渗透报告多个写入者 → <strong>统一审批队列</strong>：tracked request、before/after diff、冲突永不自动应用、Agent 自提议必审批、未批准不进调查。</li>
+        <li><strong>time-scoped 事实自动过期</strong>——少数公开了遗忘机制的厂商。</li>
+        <li>召回是<strong>调查中途咨询</strong>（steer 下一步查什么），不是事前固定包或事后过滤。</li>
+      </ul>
+      <div class="borrow"><b>抄什么：</b>审批队列 + diff + 自动过期 + 模式级例外。xBrain 已有冲突审批，缺的是「Agent 提议一律待审」和到期失效。</div>
+      <p class="src">来源：<a href="https://simbian.ai/self-improving-defense/context-lake" target="_blank" rel="noopener">simbian.ai/self-improving-defense/context-lake</a>【官方，全文】</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">指导记忆 · 官方 + 第三方</span>
+      <h3>Prophet Security <span class="en">Guidance 三级粒度 + 回测</span></h3>
+      <p><strong>Guidance 记忆</strong>分组织级 / 整调查 / 单步三级粒度，自然语言编写，注入调查各步；结案反馈可自动生成 guidance 草稿。</p>
+      <ul>
+        <li><strong>不静默学习</strong>：每条带来源、可审/改/删。</li>
+        <li>新 guidance 先预览，并<strong>用本租户历史告警回测</strong>后才生效——上线前就知道会翻转多少裁决。</li>
+        <li>宣称用 ISO 2859-1 抽样审计裁决【官方宣称】；每问/查询/推理全记录。单租户 + BYOK【第三方】。</li>
+      </ul>
+      <div class="borrow"><b>抄什么：</b>「记忆写入不静默、带来源、diff/审批、可回测」。回测门是自研能做出差异化优势的地方——厂商普遍没公开记忆效果评估。</div>
+      <p class="src">来源：<a href="https://www.prophetsecurity.ai/solutions/soc-managers" target="_blank" rel="noopener">prophetsecurity.ai</a>【官方】；<a href="https://agenticindex.io/vendors/prophet-security" target="_blank" rel="noopener">Agentic Index 评测</a>【第三方，2026-10-22 读】</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">活案件 · 官方</span>
+      <h3>Command Zero <span class="en">Throughline 活案件记忆</span></h3>
+      <p>问题库（程序性记忆，数千预置问题）+ 业务上下文上传 + <strong>Throughline</strong>。联邦只读 API 查询、不摄入数据；知识库随调查增长【第三方】。</p>
+      <ul>
+        <li>新告警按主体（用户/机/IP/域）匹配近期调查：<strong>重复 → 抑制；相关 → 并入已结案件、扩窗重跑全部问题、重定裁决；新颖 → 新案</strong>（默认 30 天窗可配）【官方】。</li>
+        <li>问题驱动调查，每步可回放审计。</li>
+      </ul>
+      <div class="borrow"><b>抄什么：</b>「同主体新告警重开已结案件并重跑问题」。这是情景记忆去重之外的纵向合并，对低慢攻击尤其关键。</div>
+      <p class="src">来源：<a href="https://www.commandzero.ai/throughline" target="_blank" rel="noopener">commandzero.ai/throughline</a>【官方】；<a href="https://www.commandzero.ai/platform" target="_blank" rel="noopener">Platform</a>【官方】</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">实体图 · 官方技术文档</span>
+      <h3>Google SecOps <span class="en">Entity Context Graph (ECG)</span></h3>
+      <p>大厂里实体建模披露最细的一家。ECG 三个来源分层：</p>
+      <ul>
+        <li><strong>ENTITY_CONTEXT</strong>：IdP/CMDB 权威数据；<strong>DERIVED_CONTEXT</strong>：prevalence、first-seen/last-seen 等统计；<strong>GLOBAL_CONTEXT</strong>：GTI/VirusTotal/WHOIS 情报。</li>
+        <li>邻接表存储、实体合并/别名（aliasing）、<strong>timed vs timeless 实体</strong>、5 天回望生成实体上下文、12 个月热数据。</li>
+        <li>实体调查面板预加载 context/summary/IOC；分析师反馈如何改记忆未公开。</li>
+      </ul>
+      <div class="borrow"><b>抄什么：</b>timed/timeless 实体 + prevalence/first-seen/last-seen + 来源类型分层。PG 关系表 + 邻接表足够，不必上图数据库。</div>
+      <p class="src">来源：<a href="https://docs.cloud.google.com/chronicle/docs/event-processing/entity-graph" target="_blank" rel="noopener">ECG 文档</a>【官方技术文档】；<a href="https://cloud.google.com/chronicle/docs/event-processing/data-enrichment" target="_blank" rel="noopener">富集文档</a>【官方】</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">知识库分级 · 官方技术文档</span>
+      <h3>Elastic Security AI Assistant <span class="en">Knowledge Base</span></h3>
+      <p>少数把知识库机制写进技术文档的厂商：ES 索引 + semantic_text 字段（ELSER 稀疏向量）做 RAG；索引可挂资产清单/值班表/情报/漏洞扫描，并声明 Data Description + Query Instruction + Output Fields。</p>
+      <ul>
+        <li><strong>private / global</strong> 分级；<strong>required-knowledge 每条消息必注入</strong>，其余按需检索；告警 KB 全量注入有 token 上限警告。</li>
+        <li>近 24h open/ack 告警作上下文，按风险分 → 新近排序；会话历史 99 条。</li>
+        <li>「Remember / Always remember」对话写入（private）；不存 prompt、不训练【官方】；字段级匿名化（Allowed/Anonymized）。分析师裁决自动回写未公开。</li>
+      </ul>
+      <div class="borrow"><b>抄什么：</b>private/global + required（必注入，如处置红线）vs 按需检索的分级，以及文档条目的场景/查询/输出字段元数据。</div>
+      <p class="src">来源：<a href="https://www.elastic.co/guide/en/serverless/main/ai-assistant-knowledge-base.html" target="_blank" rel="noopener">KB 文档</a>【官方技术文档，全文】</p>
+    </article>
+
+    <article class="card">
+      <span class="tag">反面教材 · 官方 + 竞对批评</span>
+      <h3>Dropzone AI <span class="en">Context Memory 四类</span></h3>
+      <p>四类记忆：环境 / 行为 / 历史（先例、误报史、处置效果）/ 组织（流程、风险容忍），<strong>向量库 RAG</strong> 实现【官方】；调查时动态检索历史先例/政策/相似调查。调查结论自动存、用户改结论时追问理由并适应、扫工单系统补上下文【SANS 2025 简报】。</p>
+      <p><span class="warn-inline">被批评的点：</span>自动建记忆条目无复核门、结论变更后摘要不自动更新【Intezer 竞对第三方】。分类法本身值得参考，写入方式不值得。</p>
+      <div class="borrow"><b>抄什么：</b>四类分类法可以借；「自动写入无复核」不要抄——单人/小团队更经不起错误记忆固化与投毒。</div>
+      <p class="src">来源：<a href="https://www.dropzone.ai/glossary/context-memory-in-ai-security-how-ai-soc-analysts-learn-your-environment" target="_blank" rel="noopener">Context Memory</a>【官方，全文】；<a href="https://content.dropzone.ai/hubfs/SANS-AI-Product-Briefing_Dropzone.pdf" target="_blank" rel="noopener">SANS 简报 2025-09</a>【第三方】；<a href="https://intezer.com/guides/soc-as-a-service/dropzone-ai" target="_blank" rel="noopener">Intezer 对比批评</a>【竞对第三方】</p>
+    </article>
+
+  </div>
+</section>
+
+<section id="intl">
+  <div class="sec-head"><span class="no">03</span><h2>国际厂商全表（22 家）</h2>
+    <p>查不到的标注「未公开」——不推断为不存在</p></div>
+  <p class="intro">大厂普遍只披露插件、图谱和案件上下文：Microsoft 是会话历史 + Promptbook（程序性记忆）+ 插件实时查询，未见案件/实体长期记忆分层；CrowdStrike 2026-09-02 宣称 Shared Context Layer 为「跨 Agent/调查/租户的持久记忆」【官方宣称】，但图谱 schema 与存储引擎未公开；Palo Alto SmartScore 参考「其他组织如何处置相似案件」【官方】，跨租户先例的匿名化方式未公开；SentinelOne 2026-10-21 ASOC 宣称 Memory 让「每次调查与分析师纠正喂给经测试的改进」。真正把记忆机制写细的，是初创那几家。</p>
+  <div class="controls">
+    <input type="search" id="q" placeholder="搜索厂商、机制、关键词（如：审批、先例、基线、未公开）" aria-label="搜索厂商表">
+    <div class="chips" role="group" aria-label="按类型过滤国际厂商">
+      <button type="button" data-filter="all" aria-pressed="true">全部</button>
+      <button type="button" data-filter="deep" aria-pressed="false">披露较细</button>
+      <button type="button" data-filter="platform" aria-pressed="false">平台大厂</button>
+      <button type="button" data-filter="startup" aria-pressed="false">AI SOC 初创</button>
+      <button type="button" data-filter="baseline" aria-pressed="false">基线型</button>
+    </div>
+    <span class="count" id="intlCount"></span>
+  </div>
+  <div class="tablebox">
+    <table id="intlTable">
+      <thead><tr><th>厂商 / 产品</th><th>分层</th><th>存储与检索 / 实体建模</th><th>学习闭环</th><th>召回方式</th><th>来源（类型/日期）</th></tr></thead>
+      <tbody>
+<tr data-cat="platform"><th scope="row">Microsoft Security Copilot</th><td data-label="分层">会话历史（手动删、日志≤90天【官方培训文档】）；Promptbook=可复用调查流程（程序性记忆）；插件=工具；未见案件/实体长期记忆分层</td><td data-label="存储与检索/实体建模">插件实时查 Defender/Sentinel/Entra/Intune/第三方；上传文件作上下文（第三方称 3MB/文件）；向量/图存储未公开</td><td data-label="学习闭环">数据共享可选开启供微软改进安全模型（第三方转述官方隐私页）；分析师反馈回写本租户记忆未公开</td><td data-label="召回方式">工具调用为主，promptbook 顺序注入前步响应</td><td data-label="来源（类型/日期）"><a href="https://learn.microsoft.com/en-us/training/modules/security-copilot-describe-core-features/2-describe-standalone-experience" target="_blank" rel="noopener">Learn</a>【官方】；<a href="https://www.pryv.ai/ai-tools/microsoft-security-copilot" target="_blank" rel="noopener">隐私转述</a>【第三方,2026-12-11核查】</td></tr>
+<tr data-cat="platform deep"><th scope="row">Google SecOps / Gemini</th><td data-label="分层">实体上下文图 ECG + 案件（相关告警专利分组）+ UEBA 风险；Gemini 案件摘要/分诊 Agent</td><td data-label="存储与检索/实体建模"><strong>ECG 三来源</strong>：ENTITY_CONTEXT（IdP/CMDB 权威）、DERIVED_CONTEXT（prevalence、first/last-seen）、GLOBAL_CONTEXT（GTI/VirusTotal/WHOIS）；邻接表、实体合并/别名（aliasing）、timed vs timeless 实体、5天回望生成实体上下文、12个月热数据</td><td data-label="学习闭环">分析师笔记/历史案件可按 artifact 回溯；反馈如何改记忆未公开</td><td data-label="召回方式">实体调查面板预加载 context/summary/IOC；3P Context Agent 富集；Gemini 多轮对话</td><td data-label="来源（类型/日期）"><a href="https://docs.cloud.google.com/chronicle/docs/event-processing/entity-graph" target="_blank" rel="noopener">ECG 文档</a>【官方技术文档】；<a href="https://cloud.google.com/chronicle/docs/event-processing/data-enrichment" target="_blank" rel="noopener">富集文档</a>【官方】；<a href="https://cloud.google.com/security/products/security-operations/investigate" target="_blank" rel="noopener">产品页</a>【官方】</td></tr>
+<tr data-cat="platform"><th scope="row">CrowdStrike Charlotte AI</th><td data-label="分层">Enterprise Graph（统一遥测）+ Shared Context Layer“跨 Agent/调查/租户的持久记忆”【官方宣称,2026-09-02发布】；AgentWorks 编码 SOP/机构知识</td><td data-label="存储与检索/实体建模">图谱细节（节点/边 schema、存储引擎）未公开；单传感器跨端点/身份/云/SaaS/网络</td><td data-label="学习闭环">Falcon Complete/OverWatch 专家标注推理回流训练语料（厂商级、非单租户记忆）；“每次调查让下一次更准”【营销】</td><td data-label="召回方式">多 Agent 并行共享同一环境记忆、收敛单一裁决；答案可溯源、RBAC</td><td data-label="来源（类型/日期）"><a href="https://www.crowdstrike.com/en-us/platform/charlotte-ai/" target="_blank" rel="noopener">Charlotte</a>【官方】；<a href="https://www.crowdstrike.com/en-us/blog/inside-the-human-ai-feedback-loop-powering-crowdstrike-agentic-security/" target="_blank" rel="noopener">反馈环博客</a>【官方】；<a href="https://www.nasdaq.com/press-release/crowdstrike-unveils-next-evolution-agentic-soc-2026-09-02" target="_blank" rel="noopener">2026-09-02发布</a>【官方通稿】</td></tr>
+<tr data-cat="platform"><th scope="row">Palo Alto Cortex XSIAM / AgentiX</th><td data-label="分层">统一规范化数据（XDM）+ SmartGrouping 案件 + SmartScore；AgentiX 案件调查 Agent；显式记忆层未公开</td><td data-label="存储与检索/实体建模">数据湖/拼接（stitching）；SmartScore 参考“其他组织如何处置相似案件”【官方】——跨租户先例的匿名化方式未公开；MCP 工具层</td><td data-label="学习闭环">1.2B playbook 执行训练【营销】；本租户反馈回写未公开；零训练数据政策、RBAC 继承、人工审批、案件笔记审计【官方】</td><td data-label="召回方式">Agent 生成 XQL 查 30+ 天日志；MCP 调 1000+ 集成</td><td data-label="来源（类型/日期）"><a href="https://live.paloaltonetworks.com/t5/community-blogs/architecting-autonomous-secops-cortex-agentix/ba-p/1255740" target="_blank" rel="noopener">AgentiX 架构</a>【官方社区】；<a href="https://www.prismacloud.io/apps/pan/public/downloadResource?pagePath=/content/pan/en_US/resources/techbriefs/cortex-xsiam" target="_blank" rel="noopener">XSIAM 简介</a>【官方】</td></tr>
+<tr data-cat="platform"><th scope="row">SentinelOne Purple AI</th><td data-label="分层">未公开分层；2026-10-21 ASOC 宣称 Memory=“每次调查与分析师纠正喂给经测试的改进”</td><td data-label="存储与检索/实体建模">Singularity 数据层；存储/检索未公开</td><td data-label="学习闭环">专家反馈环微调【官方宣称】；Athena：调查后提议自动化 workflow、相似告警自动触发（程序性记忆沉淀）</td><td data-label="召回方式">Auto-Triage/Investigation 工具调查；证据化裁决</td><td data-label="来源（类型/日期）"><a href="https://www.sentinelone.com/blog/the-purple-ai-athena-release/" target="_blank" rel="noopener">Athena</a>【官方】；<a href="https://www.sentinelone.com/press/sentinelone-brings-security-superintelligence-to-the-soc-with-singularity-asoc/" target="_blank" rel="noopener">ASOC 2026-10-21</a>【官方通稿】</td></tr>
+<tr data-cat="platform"><th scope="row">Splunk AI Assistant / AI SOC Analyst</th><td data-label="分层">案件/finding 上下文保全；知识对象（dashboard/保存搜索/告警）语义检索；长期记忆未公开</td><td data-label="存储与检索/实体建模">Splunk 索引 + Semantic Search 找已有知识对象；MCP 工具注册表</td><td data-label="学习闭环">AI 建议 disposition 不覆盖分析师 disposition【官方文档】；反馈学习未公开</td><td data-label="召回方式">Agent 预调查 finding、侧栏呈现证据时间线；工具调用+人工审批</td><td data-label="来源（类型/日期）"><a href="https://help.splunk.com/en/splunk-enterprise-security-8/administer/8.7/ai-assistant-in-security-and-agentic-capabilities/setting-up-the-ai-soc-analyst-agentic-workflow-in-splunk-enterprise-security" target="_blank" rel="noopener">AI SOC 文档</a>【官方技术文档】；<a href="https://lantern.splunk.com/@api/deki/pages/10435/pdf/Getting%2bmore%2bfrom%2bSplunk%2bAI%2bAssistant%2bv2%2bwith%2bAgent%2bMode%2band%2bSemantic%2bSearch.pdf?stylesheet=default&amp;mt-language=JA" target="_blank" rel="noopener">Lantern 2026-12-14</a>【官方】</td></tr>
+<tr data-cat="platform deep"><th scope="row">Elastic Security AI Assistant</th><td data-label="分层"><strong>Knowledge Base 文档层</strong>（private/global、required-knowledge）+ 近24h open/ack 告警上下文（按风险分→新近排序）+ 会话历史（99条）</td><td data-label="存储与检索/实体建模">ES 索引 + semantic_text 字段（ELSER 稀疏向量）RAG；索引可挂资产清单/值班表/情报/漏洞扫描，并声明 Data Description+Query Instruction+Output Fields</td><td data-label="学习闭环">“Remember/Always remember”对话写入（private）；分析师裁决自动回写未公开；不存 prompt、不训练【官方】；字段级匿名化（Allowed/Anonymized）</td><td data-label="召回方式">required 条目每条消息必注入，其余 RAG 按需；告警 KB 全量注入有 token 上限警告</td><td data-label="来源（类型/日期）"><a href="https://www.elastic.co/guide/en/serverless/main/ai-assistant-knowledge-base.html" target="_blank" rel="noopener">KB 文档</a>【官方技术文档,全文】；<a href="https://www.elastic.co/guide/en/serverless/main/security-ai-assistant.html" target="_blank" rel="noopener">AI Assistant 文档</a>【官方】</td></tr>
+<tr data-cat="platform"><th scope="row">IBM QRadar / watsonx</th><td data-label="分层">案件（offense）摘要上下文；长期记忆未公开</td><td data-label="存储与检索/实体建模">QRadar 数据 + watsonx.ai（SaaS，本地 watsonx 不支持【第三方转述 FAQ】）；SOAR Response Assistant 以 incident/artifact 为上下文</td><td data-label="学习闭环">数据不用于训练【官方 App 说明】；反馈闭环未公开</td><td data-label="召回方式">一键摘要（IP/日志源/规则）+ 自然语言追问</td><td data-label="来源（类型/日期）"><a href="https://www.ibm.com/products/qradar-siem/investigation-assistant" target="_blank" rel="noopener">Investigation Assistant</a>【官方】；<a href="https://apps.xforce.ibmcloud.com/extension/7c746a2de27f697024748ab36876d537" target="_blank" rel="noopener">SOAR App</a>【官方】</td></tr>
+<tr data-cat="platform"><th scope="row">Exabeam Nova</th><td data-label="分层">实体画像 + 案件时间线 + context tables（客户维护）；第三方评测明确“Memory &amp; State Persistence: Not documented”、不缓存调查细节</td><td data-label="存储与检索/实体建模">New-Scale Fusion 规范化（CIM）数据；Gemini on GCP；不存/不缓存/不训练【官方】</td><td data-label="学习闭环">Threat Scoring 自适应学习【官方宣称】；偏好/裁决记忆未公开</td><td data-label="召回方式">调查 Agent 预拉实体历史、背景上下文、二次搜索</td><td data-label="来源（类型/日期）"><a href="https://www.exabeam.com/ar/platform/exabeam-nova/" target="_blank" rel="noopener">Nova</a>【官方】；<a href="https://agenticindex.io/vendors/exabeam" target="_blank" rel="noopener">Agentic Index 评测</a>【第三方,2026-11-20读】</td></tr>
+<tr data-cat="baseline platform"><th scope="row">Securonix (Sam/Agentic Mesh)</th><td data-label="分层">UEBA/AEBA 行为基线（用户/实体/AI Agent）+ 威胁链 + 案件；Agentic Mesh“管理 context 与 memory”【第三方转述】</td><td data-label="存储与检索/实体建模">统一 SIEM；基线/同伴组偏离/行为漂移；存储未公开</td><td data-label="学习闭环">基线持续学习；分析师反馈回写未公开</td><td data-label="召回方式">风险叙事预加载：身份/权限/资产敏感度/情报/业务上下文动态评分</td><td data-label="来源（类型/日期）"><a href="https://www.securonix.com/products/ueba/" target="_blank" rel="noopener">UEBA</a>【官方】；<a href="https://www.securonix.com/press_release/advanced-behavioral-analytics/" target="_blank" rel="noopener">2026-10-08 ABA 发布</a>【官方通稿】</td></tr>
+<tr data-cat="baseline"><th scope="row">Darktrace Cyber AI Analyst</th><td data-label="分层">实体“pattern of life”行为画像（用户/设备/子网持续更新）——本质是基线记忆，非案件记忆</td><td data-label="存储与检索/实体建模">无监督自学习模型；图/向量存储未公开</td><td data-label="学习闭环">基线自适应（慢速投毒/漂移防护未公开）；分析师反馈机制未公开</td><td data-label="召回方式">告警触发自动调查、拼接相关告警成 incident 报告</td><td data-label="来源（类型/日期）"><a href="https://www.darktrace.com/blog/darktrace-positioned-leader-in-idc-network-detection-and-response-2024" target="_blank" rel="noopener">IDC 2024 转载</a>【官方】；<a href="https://www.darktrace.com/customers/chuo-springs-co" target="_blank" rel="noopener">客户案例</a>【官方】</td></tr>
+<tr data-cat="baseline"><th scope="row">Vectra AI Pro</th><td data-label="分层">实体归因（IP/MAC/UPN/云角色→单一实体）+ 行为基线 + 攻击图/叙事</td><td data-label="存储与检索/实体建模">跨网络/身份/云/SaaS/EDR 关联；存储未公开；API/MCP 对外供自建 Agent</td><td data-label="学习闭环">环境学习【营销】；反馈回写未公开</td><td data-label="召回方式">实体级优先级（非单告警）、Agent 组装证据叙事</td><td data-label="来源（类型/日期）"><a href="https://www.vectra.ai/about/news/vectra-ai-launches-vectra-ai-pro-to-accelerate-the-agentic-soc" target="_blank" rel="noopener">2026-08-05 发布</a>【官方通稿】；<a href="https://www.vectra.ai/agentic-ai-security-and-resilience" target="_blank" rel="noopener">Agentic SOC</a>【官方】</td></tr>
+<tr data-cat="baseline"><th scope="row">Abnormal</th><td data-label="分层">身份行为基线（Attune 模型）+ Identity Trust Graph（人/非人/云身份）</td><td data-label="存储与检索/实体建模">邮件/身份行为信号；记忆层未公开（非通用 SOC 调查 Agent）</td><td data-label="学习闭环">基线学习；反馈未公开</td><td data-label="召回方式">AI Data Analyst 问答、Workbench 调查</td><td data-label="来源（类型/日期）"><a href="https://www.vensearch.com/vendors/abnormal-ai-abnormal-security" target="_blank" rel="noopener">第三方档案</a>【第三方,2026-10-14】——官方记忆细节未查到</td></tr>
+<tr data-cat="startup"><th scope="row">Material Security</th><td data-label="分层">组织上下文 + 相似邮件聚类成案（campaign 记忆的弱形式）</td><td data-label="存储与检索/实体建模">Google Workspace/M365 API；存储未公开</td><td data-label="学习闭环">策略配置的自动处置；反馈学习未公开</td><td data-label="召回方式">渐进式多步调查、首报触发全组织相似匹配处置</td><td data-label="来源（类型/日期）"><a href="https://material.security/use-cases/automate-user-report-response" target="_blank" rel="noopener">用户举报自动化</a>【官方】</td></tr>
+<tr data-cat="startup deep"><th scope="row">Prophet Security</th><td data-label="分层"><strong>Guidance 记忆</strong>：组织级/整调查/单步三级粒度、自然语言编写；close-out 反馈可自动成 guidance</td><td data-label="存储与检索/实体建模">存储引擎未公开；单租户+BYOK【第三方】</td><td data-label="学习闭环"><strong>不静默学习</strong>：每条带来源、可审/改/删；新 guidance 预览+<strong>用本租户历史告警回测</strong>后生效；ISO 2859-1 抽样审计裁决【官方宣称】</td><td data-label="召回方式">guidance 注入调查各步；每问/查询/推理全记录</td><td data-label="来源（类型/日期）"><a href="https://www.prophetsecurity.ai/solutions/soc-managers" target="_blank" rel="noopener">SOC Managers</a>【官方】；<a href="https://agenticindex.io/vendors/prophet-security" target="_blank" rel="noopener">Agentic Index</a>【第三方,2026-10-22读】</td></tr>
+<tr data-cat="startup deep"><th scope="row">Dropzone AI</th><td data-label="分层"><strong>Context Memory 四类</strong>：环境/行为/历史（先例、误报史、处置效果）/组织（流程、风险容忍）</td><td data-label="存储与检索/实体建模"><strong>向量库 RAG</strong>【官方】；实体关系/时序模式/基线/例外跟踪（实现细节未公开）</td><td data-label="学习闭环">调查结论自动存、用户改结论时追问理由并适应、扫工单系统补上下文【SANS 2025 简报】；<strong>第三方批评：自动建 CME 无复核门、结论变更摘要不自动更新</strong></td><td data-label="召回方式">调查时动态检索历史先例/政策/相似调查</td><td data-label="来源（类型/日期）"><a href="https://www.dropzone.ai/glossary/context-memory-in-ai-security-how-ai-soc-analysts-learn-your-environment" target="_blank" rel="noopener">Context Memory</a>【官方,全文】；<a href="https://content.dropzone.ai/hubfs/SANS-AI-Product-Briefing_Dropzone.pdf" target="_blank" rel="noopener">SANS 简报 2025-09</a>【第三方 SANS】；<a href="https://intezer.com/guides/soc-as-a-service/dropzone-ai" target="_blank" rel="noopener">Intezer 对比批评</a>【竞对第三方】</td></tr>
+<tr data-cat="startup"><th scope="row">7AI</th><td data-label="分层">Enterprise Insights“机构知识” + Skills 编码调查方法【竞对第三方转述】；官方记忆细节未查到</td><td data-label="存储与检索/实体建模">Federated SIEM 跨源查询；存储未公开</td><td data-label="学习闭环">确认事件+分析师反馈学习【第三方】；检测优化/狩猎反馈环</td><td data-label="召回方式">Agent 群按域分工、组织上下文注入</td><td data-label="来源（类型/日期）"><a href="https://intezer.com/guides/soc-as-a-service/7ai" target="_blank" rel="noopener">Intezer 指南</a>【竞对第三方】；<a href="https://www.paloaltonetworks.sg/apps/pan/public/downloadResource?pagePath=/content/pan/en_US/resources/research/the-ai-soc-technoscope-series-the-ai-soc-market" target="_blank" rel="noopener">PAN Technoscope 2026</a>【竞对第三方报告】</td></tr>
+<tr data-cat="startup"><th scope="row">Radiant Security（2026-08 技术资产被 Cribl 收购【第三方】）</th><td data-label="分层">Context memory + triage tuning + verdict feedback 三机制【奖项页转述】</td><td data-label="存储与检索/实体建模">自带日志管理（无限摄入/保留宣称）；存储未公开</td><td data-label="学习闭环">裁决反馈保留上下文、按组织风险容忍对齐</td><td data-label="召回方式">五步：分类（已知→复用计划/新→生成计划）→富集→计划（专家知识+环境+context memory）→执行→结论</td><td data-label="来源（类型/日期）"><a href="https://awards.thehackernews.com/winners/2026/radiant-secutiy-ai-soc-platform/" target="_blank" rel="noopener">奖项页</a>【第三方】；<a href="https://pub-mediabox-storage.rxweb-prd.com/exhibitor/document/exh-1f44c647-6163-4b3d-8dca-97157b0bc6ee/53d05d40-6e9f-47ea-9eb4-9c10e2348811.pdf" target="_blank" rel="noopener">产品单页 PDF</a>【官方材料】</td></tr>
+<tr data-cat="startup deep"><th scope="row">Torq SOC Brain</th><td data-label="分层"><strong>Context Graph</strong>（当前真相：身份/资产/网络/政策/裁决为一等对象，事实带时间/来源/权限/决策理由）+ <strong>Memory Layer 三件套</strong></td><td data-label="存储与检索/实体建模">实体解析（一用户节点汇 Okta/Entra/Slack/Workday/HR）；Recall 索引化案件历史；存储引擎未公开</td><td data-label="学习闭环"><strong>Recall</strong> 先例推理、<strong>Reflex</strong> 每租户模型持续训练于确认裁决/纠正（校准置信、高置信直通/低置信升级）、<strong>Retrospect</strong> 导入部署前历史案件冷启动；租户隔离、不训共享模型、裁决可溯源到图事实/先例/Reflex 信号</td><td data-label="召回方式">Recall：<strong>确定性 observable 精确重叠（IP/hash/URL/host/email）检索→按重叠+新近排序→语义 LLM 判断先例适用性、识别冲突先例、调置信、引用先例</strong>；Recall 与 Reflex 不一致本身作升级信号</td><td data-label="来源（类型/日期）"><a href="https://torq.io/context-graph-and-memory/" target="_blank" rel="noopener">Context Graph &amp; Memory</a>【官方,全文】；<a href="https://torq.io/news/soc-brain/" target="_blank" rel="noopener">2026-07-28 SOC Brain 发布</a>【官方通稿】；<a href="https://torq.io/wp-content/uploads/2026/08/TorqContextMemoryLearningSheet_AUG2026.pdf" target="_blank" rel="noopener">白皮书 PDF 2026-08</a>【官方】</td></tr>
+<tr data-cat="startup deep"><th scope="row">Simbian Context Lake</th><td data-label="分层"><strong>四层</strong>：Assets（价值）/Identities（归属）/Processes（SOP→调查步）/Decisions（历史裁决纠正）；Skills（结构化 playbook/查询表）vs Memories（小事实）</td><td data-label="存储与检索/实体建模">租户域存储；引擎未公开；一条模式级条目覆盖整类（非逐 IP 例外）</td><td data-label="学习闭环">Agent/分析师/工单/渗透报告多写入者→<strong>统一审批队列</strong>：tracked request、before/after diff、冲突永不自动应用、Agent 自提议必审批、未批准不进调查；<strong>time-scoped 事实自动过期</strong></td><td data-label="召回方式"><strong>调查中途咨询</strong>（steer 下一步查什么），非事前固定包/事后过滤</td><td data-label="来源（类型/日期）"><a href="https://simbian.ai/self-improving-defense/context-lake" target="_blank" rel="noopener">Context Lake</a>【官方,全文】</td></tr>
+<tr data-cat="startup deep"><th scope="row">Command Zero</th><td data-label="分层">问题库（程序性记忆，数千预置问题）+ 业务上下文上传 + <strong>Throughline 活案件记忆</strong></td><td data-label="存储与检索/实体建模">联邦只读 API 查询、不摄入数据；知识库随调查增长（富集/标注/历史案件）【第三方】</td><td data-label="学习闭环"><strong>新告警按主体（用户/机/IP/域）匹配近期调查：重复→抑制、相关→并入已结案件并扩窗重跑全部问题重定裁决、新颖→新案</strong>（默认 30 天窗可配）【官方】</td><td data-label="召回方式">问题驱动调查、每步可回放审计</td><td data-label="来源（类型/日期）"><a href="https://www.commandzero.ai/throughline" target="_blank" rel="noopener">Throughline</a>【官方】；<a href="https://www.commandzero.ai/platform" target="_blank" rel="noopener">Platform</a>【官方】；<a href="https://agenticindex.io/vendors/command-zero" target="_blank" rel="noopener">Agentic Index</a>【第三方】</td></tr>
+<tr data-cat="startup deep"><th scope="row">Intezer</th><td data-label="分层"><strong>Org Brain context memory</strong>：多年历史案件/工单、用户角色、设备、流程、例外【官方指南页】+ 组织 artifact 库 vs 全球恶意/可信库</td><td data-label="存储与检索/实体建模">代码基因相似度库（取证记忆）；Org Brain 存储未公开</td><td data-label="学习闭环">每裁决记录、分析师挑战裁决调优 triage 逻辑、调查回写检测工程</td><td data-label="召回方式">调查中途实时取上下文</td><td data-label="来源（类型/日期）"><a href="https://intezer.com/guides/ai-soc/agentic-ai-reducing-soc-analyst-workload" target="_blank" rel="noopener">Agentic 工具指南</a>【官方】；<a href="https://intezer.com/blog/how-does-intezer-investigate-alerts" target="_blank" rel="noopener">调查流程博客</a>【官方】</td></tr>
+      </tbody>
+    </table>
+    <div class="empty" id="intlEmpty">没有匹配的厂商。换个关键词，或清除类型过滤。</div>
+  </div>
+</section>
+
+<section id="cn">
+  <div class="sec-head"><span class="no">04</span><h2>国内厂商全表（14 家）</h2>
+    <p>以产品发布/案例为主，数字均为厂商宣称</p></div>
+  <p class="intro">总体判断：<strong>记忆分层、存储引擎、衰减/冲突、投毒防护几乎全部未公开</strong>。能查证的架构信号只有几处：绿盟 SecKG 安全知识图谱 + SecLLM 图模融合、360 智能体七模块含「记忆存储」、日志易平台含「记忆管理」且自定义 Agent 可挂载记忆并配审批策略、阿里云 AgentRun 平台含「记忆管理」模块（结构/写入/衰减未公开）、微步「复盘优化把处置经验沉淀为 Agent 记忆」（第三方榜单文，疑似厂商供稿，证据弱）。反馈闭环明确宣称的只有两家：天融信「人工确认结论自动沉淀为标注样本、反哺模型微调」、日志易「误报自动回流持续调优规则」。</p>
+  <div class="controls"><span class="count" id="cnCount"></span>
+    <span class="hint" style="font-size:13.5px;color:var(--muted)">上方搜索框同时过滤本表。</span></div>
+  <div class="tablebox">
+    <table id="cnTable">
+      <thead><tr><th>厂商 / 产品</th><th>公开的记忆 / 上下文设计</th><th>学习闭环</th><th>来源</th></tr></thead>
+      <tbody>
+<tr><th scope="row">奇安信 安全运营数字员工（2026-06-23 发布）</th><td data-label="公开的记忆/上下文设计">四大研判：规则/剧本（拉上下文）/<strong>知识研判（检索知识库动态注入）</strong>/Skills（调工具）；专家特征引擎并行提取攻击者画像、行为基线、Payload 特征→主分类器；运营助手“多轮记忆确认、长上下文记忆”；QAX-GPT 30B+、百 PB 知识库训练【营销】</td><td data-label="学习闭环">未公开（反馈回写/误报学习细节无）</td><td data-label="来源"><a href="https://www.qianxin.com/product/detail/pid/527" target="_blank" rel="noopener">产品页</a>【官方】；<a href="https://www.qianxin.com/news/detail?news_id=15015" target="_blank" rel="noopener">发布新闻 2026-06-23</a>【官方】</td></tr>
+<tr><th scope="row">深信服 安全 GPT / XDR</th><td data-label="公开的记忆/上下文设计">思维链研判、网端数据聚合、情报查询；记忆/知识库架构未公开</td><td data-label="学习闭环">未公开；宣称 30 秒闭环、闭环时间降 96.6%【营销,2023-09-22】</td><td data-label="来源"><a href="https://www.sangfor.com.cn/news/be60cb496aac47e99666017ab2772802" target="_blank" rel="noopener">官方 2.0</a>【官方】</td></tr>
+<tr><th scope="row">绿盟 风云卫 / AISOC</th><td data-label="公开的记忆/上下文设计"><strong>SecKG 安全知识图谱 + SecLLM 图模融合</strong>：动态知识融合、图检索增强生成、图嵌入；训练注入千亿级知识图谱【官方宣称】；并案分析、攻击图谱、SOAR 剧本沉淀为同类事件范式</td><td data-label="学习闭环">交互式偏好学习（大模型职责之一）；细节未公开；宣称降噪&gt;95%、研判准确率&gt;90%【营销】</td><td data-label="来源"><a href="https://finance.sina.com.cn/stock/relnews/cn/2025-08-29/doc-infnrwzc7267584.shtml" target="_blank" rel="noopener">2025-08-29 发布转述</a>【第三方转官方】；<a href="https://www.4hou.com/golden-hat-2024-info/aKjn" target="_blank" rel="noopener">金帽子材料</a>【官方申报】</td></tr>
+<tr><th scope="row">安恒信息 恒脑 3.0 / AiLPHA XSIAM</th><td data-label="公开的记忆/上下文设计">知识强化、工具拓展、模型适配；AiLPHA 资产融合/攻击链还原；记忆分层未公开</td><td data-label="学习闭环">未公开；宣称日均百万告警、准确率&gt;95%【营销,2025-05-09】</td><td data-label="来源"><a href="https://www.dbappsecurity.com.cn/content/details4756_33341.html" target="_blank" rel="noopener">恒脑 3.0 发布</a>【官方】</td></tr>
+<tr><th scope="row">360 安全大模型/智能体</th><td data-label="公开的记忆/上下文设计"><strong>智能体七模块含“记忆存储”</strong>、大模型“记忆中枢”类脑框架；RAG+TAG（工具增强）；企业私域知识训练成专属知识库、规章/流程/处置经验融合建智能化知识库【第三方报告转述】</td><td data-label="学习闭环">执行反馈模块；监督评测引擎；细节未公开。IDC 2024 安全运营实测七维度（第三方测评，含引导式调查与修正）</td><td data-label="来源"><a href="https://www.dwcon.cn/post/3566" target="_blank" rel="noopener">数世咨询 2024 报告</a>【第三方,数据截至2024-04-07】；<a href="https://360.net/about/news/article67510bd16ddf08001f91a733" target="_blank" rel="noopener">360 新闻</a>【官方】</td></tr>
+<tr><th scope="row">微步在线 Flocks</th><td data-label="公开的记忆/上下文设计">多维聚合→分级研判（关联情报+企业知识库）→批量处置→<strong>复盘优化把处置经验沉淀为 Agent 记忆</strong>；情报 API/MCP/本地 NGTIP</td><td data-label="学习闭环">反馈闭环“越运营越准”【第三方榜单文，疑似厂商供稿，证据弱】；记忆结构未公开</td><td data-label="来源"><a href="https://bbs.huaweicloud.com/blogs/511292" target="_blank" rel="noopener">华为云社区选型文</a>【第三方/营销性】</td></tr>
+<tr><th scope="row">天融信 天问智能体</th><td data-label="公开的记忆/上下文设计">日志标准化补资产/业务/人员上下文；黑白名单+同源聚合+战术打标+情报/漏洞/时空特征治理；研判输出失陷置信度+误报概率</td><td data-label="学习闭环"><strong>人工确认结论自动沉淀为标注样本、反哺模型微调</strong>【官方案例转述】——国内少见的明确反馈路径，但微调细节/防污染未公开</td><td data-label="来源"><a href="https://finance.sina.com.cn/roll/2026-11-10/doc-iniyfqta2697392.shtml" target="_blank" rel="noopener">2026-11-10 案例</a>【第三方转官方】</td></tr>
+<tr><th scope="row">启明星辰 盘小古</th><td data-label="公开的记忆/上下文设计">溯源图（语义/因果/时空推断）降噪溯源；情报+知识赋能；大小模型协同</td><td data-label="学习闭环">运营反馈持续优化大模型【官方,2023-09-13】；机制未公开</td><td data-label="来源"><a href="https://www.venustech.com.cn/new_type/sdjd/20240509/27416.html" target="_blank" rel="noopener">2024-05-09</a>【官方】；<a href="https://www.venustech.com.cn/new_type/sdjd/20230913/26242.html" target="_blank" rel="noopener">2023-09-13</a>【官方】</td></tr>
+<tr><th scope="row">日志易 AI SOC</th><td data-label="公开的记忆/上下文设计"><strong>平台含“记忆管理、RAG 知识库管理”</strong>；自定义 Agent 可挂载 Skill/Tool-MCP/RAG/记忆并配审批策略；图计算+LLM 攻击链子图逐段解读；结论回写告警字段</td><td data-label="学习闭环"><strong>误报自动回流持续调优规则</strong>【官方宣称】；记忆结构/衰减未公开</td><td data-label="来源"><a href="https://www.rizhiyi.com/ai-soc/" target="_blank" rel="noopener">AI SOC 产品页</a>【官方】</td></tr>
+<tr><th scope="row">山石网科 Agentic SOC</th><td data-label="公开的记忆/上下文设计">Open XDR 底座供上下文、AI 工作台调度技能；业务语义层（WOI）锚定企业事实；沙箱隔离、节点校验、高危双人确认</td><td data-label="学习闭环">专家经验沉淀为可复用资产【宣称】；记忆细节未公开</td><td data-label="来源"><a href="https://weibo.com/ttarticle/p/show?id=2309405362282950688827" target="_blank" rel="noopener">演讲转述 2026-11-06</a>【第三方】</td></tr>
+<tr><th scope="row">亚信安全 AI XDR / 信立方</th><td data-label="公开的记忆/上下文设计">归并/语义降噪/关联资产降噪/端网融合四层降噪；全生命周期资产管理；授权后威胁上云进情报、全网联动</td><td data-label="学习闭环">持续学习宣称；本租户记忆未公开</td><td data-label="来源"><a href="https://www.asiainfogroup.com/product/436/" target="_blank" rel="noopener">产品页</a>【官方】</td></tr>
+<tr><th scope="row">腾讯安全 AI 安全助手</th><td data-label="公开的记忆/上下文设计">安全知识语料二次训练（3B 知识库→7B/13B 模型【第三方转述】）；对话安全知识库+情报威胁库</td><td data-label="学习闭环">未公开</td><td data-label="来源"><a href="https://ex.chinadaily.com.cn/exchange/partners/82/rss/channel/cn/columns/sz8srm/stories/WS658bca21a310c2083e414c80.html" target="_blank" rel="noopener">发布转述</a>【第三方】</td></tr>
+<tr><th scope="row">阿里云 Agentic SOC</th><td data-label="公开的记忆/上下文设计">三层：SLS+Flink+<strong>Igraph 图计算</strong>+Qwen+SOAR / <strong>AgentRun 平台（生命周期、调度、记忆管理、工具编排）</strong> / Team Leader+专业 Agent；事件调查 Agent 思维链展示背景上下文；误报加白建议</td><td data-label="学习闭环">记忆管理仅模块名，结构/写入/衰减未公开；宣称自主研判率 81%、收敛率 99.94%【官方指标，无方法论】</td><td data-label="来源"><a href="https://www.alibabacloud.com/help/zh/security-center/user-guide/agentic-soc-agent-architecture" target="_blank" rel="noopener">架构文档</a>【官方技术文档,全文】</td></tr>
+<tr><th scope="row">华为 HiSec / 星河 Agentic SOC（2026-04-28）</th><td data-label="公开的记忆/上下文设计">PB 级数据库构建<strong>统一知识图谱</strong>、10 亿日志秒级检索【营销】；UEBA 动态基线；多租户分级隔离</td><td data-label="学习闭环">未公开</td><td data-label="来源"><a href="https://e.huawei.com/cn/news/2026/solutions/enterprise-network/launches-network-security-agentic-soc" target="_blank" rel="noopener">发布</a>【官方】；<a href="https://e.huawei.com/cn/products/security/hisec-ng-siem" target="_blank" rel="noopener">HiSec NG-SIEM</a>【官方】</td></tr>
+      </tbody>
+    </table>
+    <div class="empty" id="cnEmpty">没有匹配的厂商。</div>
+  </div>
+</section>
+
+<section id="dims">
+  <div class="sec-head"><span class="no">05</span><h2>七个维度横向归纳</h2>
+    <p>共识在哪、分歧在哪、哪里全行业都没公开</p></div>
+  <div class="dims">
+    <div class="dim"><h3><span class="mono">5.1</span>分层</h3>
+      <p>成熟披露呈四分法：(a) 环境/实体层；(b) 先例/决策层；(c) 指导/程序层；(d) 工作记忆。行为基线是第五种「统计记忆」，与文本记忆性质不同。</p></div>
+    <div class="dim"><h3><span class="mono">5.2</span>存储与检索</h3>
+      <p>明确披露引擎的极少：Dropzone = 向量库 RAG；Elastic = ES semantic_text/ELSER；Google = 图邻接表 + 别名合并；阿里 = Igraph + SLS；绿盟 = SecKG 图检索增强。多数只说「知识图谱 / Context Graph」不给 schema。实体建模共识是<strong>先做实体解析再谈记忆</strong>（同一人/机多标识合并、资产价值/归属/权限附着），否则先例召回必脏。</p></div>
+    <div class="dim"><h3><span class="mono">5.3</span>写入与学习闭环</h3>
+      <p>三条路线：①检索式（先例/guidance 注入，不改模型：Dropzone/Prophet/Simbian/Radiant）；②模型式（每租户分类器/微调：Torq Reflex、天融信标注微调、CrowdStrike/SentinelOne 专家语料）；③基线式（UEBA/Darktrace 自适应）。误报抑制普遍以「例外/模式条目」实现，而非逐条白名单。</p></div>
+    <div class="dim"><h3><span class="mono">5.4</span>召回</h3>
+      <p>三种注入时机：事前预加载画像（Google/Exabeam/Vectra 实体面板）、调查中途按需咨询（Simbian 强调、Intezer、Torq Recall 在分诊时）、必注入（Elastic required-knowledge）。排序信号公开的仅 Torq（observable 重叠 + 新近 + 冲突降置信）与 Elastic（风险分 + 新近），其余未公开。</p></div>
+    <div class="dim"><h3><span class="mono">5.5</span>时效与遗忘</h3>
+      <p>公开最少。仅 Simbian time-scoped 过期、Torq 新近加权 + 事实时间戳、Google timed 实体 + 5 天回望、Command Zero 30 天活案件窗、Elastic 24h 告警窗、Microsoft 会话保留期。<strong>衰减函数、版本冲突裁决、记忆删除传播基本无人公开</strong>——xBrain 的版本/冲突审批在此反而领先于公开实践。</p></div>
+    <div class="dim"><h3><span class="mono">5.6</span>安全与隔离</h3>
+      <p>共识宣称 = 租户隔离、不训共享模型、RBAC 继承（Palo Alto/Splunk/CrowdStrike）、审计溯源、人工审批高危动作。差异在写入门：Prophet/Simbian 审批后生效 vs Dropzone 自动写入（被竞对批评）。记忆投毒专项防护<strong>未见厂商公开</strong>。</p></div>
+    <div class="dim"><h3><span class="mono">5.7</span>评估</h3>
+      <p>无统一记忆效果指标。厂商报的是端到端数字（triage 准确率 98% 类、降噪率、MTTR、省时）且多无数据集/方法；相对可信的第三方有 SANS 2025 简报（Dropzone）、IDC 2024 中国安全大模型实测（360）、Prophet 宣称的 ISO 2859-1 抽样审计 + 历史回测。<strong>「记忆本身贡献多少」无人做消融公开。</strong></p></div>
+    <div class="dim"><h3><span class="mono">—</span>一句话</h3>
+      <p>记忆层已是行业共识，但可验证的工程细节集中在少数初创和 Elastic/Google 的文档里；其余大多是宣称。自研的优势恰恰在于可以把衰减、冲突、评估这些没人公开的东西做对。</p></div>
+  </div>
+  <div class="two">
+    <div class="panel"><h3>共识（六条）</h3><ul>
+      <li>案件（而非单告警）为记忆单位，相关告警先聚合；</li>
+      <li>实体画像预加载是标配；</li>
+      <li>分析师反馈必须回流（形式不一）；</li>
+      <li>组织知识（SOP/例外/资产价值）与遥测分开存；</li>
+      <li>裁决带证据链、可审计；</li>
+      <li>客户数据不训共享模型。</li></ul></div>
+    <div class="panel"><h3>分歧（四处）</h3><ul>
+      <li><strong>检索注入 vs 训练模型</strong>——成本/可解释/更新速度的权衡；</li>
+      <li><strong>自动沉淀 vs 审批生效</strong>——速度 vs 投毒/错误固化；</li>
+      <li><strong>图谱优先</strong>（Google/Torq/绿盟/华为）vs <strong>向量 RAG 优先</strong>（Dropzone/Elastic）vs <strong>联邦查询不落库</strong>（Command Zero/7AI）；</li>
+      <li><strong>跨租户先例</strong>（Palo Alto SmartScore、CrowdStrike 专家语料）vs <strong>严格单租户</strong>（Torq/Simbian/Prophet）——单租户自研天然选后者。</li></ul></div>
+  </div>
+</section>
+
+<section id="poison">
+  <div class="sec-head"><span class="no">06</span><h2>安全：记忆投毒</h2>
+    <p>第三方研究，非厂商宣称</p></div>
+  <div class="alert">
+    <h3>厂商普遍宣称隔离与审计，但投毒专项防护几乎无人公开——而风险是真实的</h3>
+    <ul>
+      <li>日志字段（UA/URL/DNS/用户名）可携带间接注入，伪造「分析师笔记/先前结论」类上下文操纵对摘要任务注入成功率最高；结构化标记 + 约束输出只能降不能除（arXiv 预印本转述，2026-05-23）。<a href="https://www.llm-hacking.com/hacks/poisoning-watchtower-soc-log-injection.md/" target="_blank" rel="noopener">转述来源</a>【第三方】</li>
+      <li>毒化遥测/工单/检索/记忆可跨 SOC 任务传播，任务感知防御优于通用过滤（通用过滤会误删真 IOC）；预印本、未同行评审、无厂商产品实测（2026-11-02）。<a href="https://sled.lighthouseadvisory.consulting/resources/arxiv-statefence-evidence-chain-contamination-blue-team-llm-agents-20261102?edition=palo-alto-networks%2F2026-11-04" target="_blank" rel="noopener">转述来源</a>【第三方】</li>
+    </ul>
+    <p><strong>对 xBrain 的含义：</strong>HIDS/NIDS 日志与告警文本是攻击者可控输入，<strong>绝不能未经清洗/审批直接蒸馏进权威事实层</strong>；情景记忆引用时须标注来源可信度，并与权威事实隔离呈现。这条直接对应下面 P0-5。</p>
+  </div>
+</section>
+
+<section id="recs">
+  <div class="sec-head"><span class="no">07</span><h2>对 xBrain 的改造清单</h2>
+    <p>按优先级排；P0 直接决定误报抑制与可信度</p></div>
+  <p class="intro">前提：单租户自用（owner 全局一个值正好是这个形态，不用做多租户隔离）、PostgreSQL + pgvector 四层已有骨架。下面每条都标注了参照的厂商做法。</p>
+
+  <div id="checklist">
+  <div class="prio p0">
+    <div class="prio-head"><span class="badge">P0</span><h3>先补</h3><span>直接决定误报抑制与可信度</span></div>
+    <ol class="recs">
+      <li><b class="t">先例召回双通道</b><span class="from">参照 Torq Recall</span>
+        <p>情景记忆检索先做<strong>确定性 observable 精确匹配</strong>（IP/hash/域名/主机/账号/规则 ID，PG 索引即可），再做 pgvector 语义召回；合并排序 = 重叠数 × 新近衰减 × 裁决权重（人工确认 &gt; Agent 自判）；<strong>冲突先例（同 observable 一真一假）显式呈现并降置信、触发升级</strong>，裁决引用先例 ID。</p></li>
+      <li><b class="t">写入审批与来源分级</b><span class="from">参照 Prophet / Simbian</span>
+        <p>Agent 提议的事实/guidance 进待审队列（diff、来源案件、证据链接），批准后才进权威层；分析师纠正时强制填理由并蒸馏为模式条目。保留现有冲突审批，再加「回测」：新 guidance/例外生效前在历史告警集上试运行，报告会翻转的裁决数。</p></li>
+      <li><b class="t">实体解析与画像表</b><span class="from">参照 Google ECG / Vectra</span>
+        <p>资产/账号/IP 规范实体 + 别名合并（IP↔主机随时间、账号多标识）、timed 属性（valid_from/to）、prevalence（该实体在环境出现频次）、first/last-seen、资产价值/归属/责任人；来源分 ENTITY（CMDB/人工权威）/ DERIVED（统计）/ GLOBAL（情报），召回时分开标注。PG 关系表 + 邻接表足够，不必上图数据库。</p></li>
+      <li><b class="t">活案件重开</b><span class="from">参照 Command Zero Throughline</span>
+        <p>新告警按主体匹配近 N 天（建议 30 天）已结案件：重复 → 抑制并计数；相关 → 重开、扩窗、增量重跑调查问题、裁决变更留痕。这是情景记忆去重之外的「纵向合并」，对低慢攻击尤其关键。</p></li>
+      <li><b class="t">记忆投毒防线</b><span class="from">参照 §06 第三方研究</span>
+        <p>日志原文只进工作上下文/证据引用，不直接写权威层；蒸馏时剥离指令性文本、保留结构化字段；记忆条目带 source_trust 与 provenance 链；异常批量写入/单源高频例外告警。</p></li>
+    </ol>
+  </div>
+
+  <div class="prio p1">
+    <div class="prio-head"><span class="badge">P1</span><h3>应补</h3><span>提升召回质量</span></div>
+    <ol class="recs" start="6">
+      <li><b class="t">指导层三级粒度</b><span class="from">参照 Prophet / Elastic</span>
+        <p>组织级/规则级/调查步级 guidance，区别于文档层原文；文档层条目加 Elastic 式元数据：required（必注入，如处置红线）vs 按需检索、适用场景描述、查询指令、输出字段白名单。</p></li>
+      <li><b class="t">调查中途召回</b><span class="from">参照 Simbian</span>
+        <p>把记忆查询做成 Agent 工具（查实体画像/查先例/查例外），而非仅开局塞满上下文；工作上下文记录每次召回命中与是否被采纳，供离线评估。</p></li>
+      <li><b class="t">模式级例外而非逐条白名单</b><span class="from">参照 Simbian / 阿里加白建议</span>
+        <p>例外条目 = 模式（账号模式 + 主机模式 + 行为 + 时间窗）+ 到期时间 + 批准人；到期自动失效并提醒复审（time-scoped）。</p></li>
+      <li><b class="t">冷启动导入</b><span class="from">参照 Torq Retrospect</span>
+        <p>上线前导入历史工单/告警处置记录，规范化为情景记忆种子；无历史则先以规则误报史种子。</p></li>
+      <li><b class="t">反馈结构化分类</b><span class="from">参照日志易 / Prophet</span>
+        <p>处置结果用固定分类（真阳 / 误报-业务正常 / 误报-规则缺陷 / 信息不足 / 已处置）而非自由文本，否则学习信号不可用；误报-规则缺陷自动生成规则调优建议队列。</p></li>
+    </ol>
+  </div>
+
+  <div class="prio p2">
+    <div class="prio-head"><span class="badge">P2</span><h3>可选</h3><span>有数据、有余力再做</span></div>
+    <ol class="recs" start="11">
+      <li><b class="t">轻量每环境分类器</b><span class="from">Torq Reflex 的廉价版</span>
+        <p>样本量足够（数千确认裁决）后，用结构化特征（规则、实体 prevalence、时段、先例一致率）训逻辑回归/GBM 给先验分，与 LLM 裁决不一致时升级人工；样本不足时不要做。</p></li>
+      <li><b class="t">记忆效果评估</b><span class="from">厂商均未公开，自研做出来即是优势</span>
+        <p>固定历史回放集，测有/无记忆消融的裁决一致率、误报抑制率、真阳漏报率、召回命中率/采纳率、过期条目占比；新 guidance 上线走回测门（见 P0-2）。</p></li>
+      <li><b class="t">字段级脱敏</b><span class="from">参照 Elastic 匿名化</span>
+        <p>若调用外部 LLM，记忆/证据注入前按字段白名单 + 标识符假名化，映射表只留本地。</p></li>
+    </ol>
+  </div>
+  </div>
+
+  <div class="copybar">
+    <button type="button" class="btn" id="copyBtn">复制改造清单（Markdown）</button>
+    <span class="hint" id="copyHint">复制后可直接粘贴到文档或发给同事对齐排期。</span>
+  </div>
+</section>
+
+<section id="notfit">
+  <div class="sec-head"><span class="no">08</span><h2>不适合单租户自研照搬的做法</h2>
+    <p>每条都写明为什么不适合</p></div>
+  <div class="panel"><ul class="notfit">
+    <li><strong>跨租户/厂商专家语料训练</strong>（CrowdStrike/SentinelOne/Palo Alto SmartScore）：无数据规模与标注团队，照搬只会引入不可控先验；单租户价值在本地先例而非全球模型。</li>
+    <li><strong>自研安全大模型/微调基座</strong>（国内厂商路线、腾讯 3B 知识库训练、天融信标注微调）：成本高、更新慢、防污染难；检索注入 + guidance 可达大部分效果且可审计。微调只考虑 P2-11 的小分类器。</li>
+    <li><strong>全量日志无限保留 + PB 级图谱</strong>（Radiant/Google/华为）：自用场景用分层保留替代——原始日志短期、案件/实体/先例长期。</li>
+    <li><strong>自动写入无复核</strong>（Dropzone 被批评点）：单人/小团队更经不起错误记忆固化与投毒；审批队列成本可控（只审蒸馏条目，不审每案）。</li>
+    <li><strong>多 Agent 群 + 共享黑板</strong>（CrowdStrike/7AI/微步 19 Agent）：无并行域数据时徒增协调与记忆一致性成本；单 Agent + 工具化记忆查询足够，共享记忆层设计保留即可。</li>
+    <li><strong>行为基线自学习替代规则</strong>（Darktrace 路线）：与现有规则告警体系冲突且漂移不可控；基线只作 DERIVED 特征（prevalence/偏离分）注入，不作裁决者。</li>
+  </ul></div>
+</section>
+
+<section id="unknown">
+  <div class="sec-head"><span class="no">09</span><h2>未公开 / 无法核实清单</h2>
+    <p>开放问题，明说查不到</p></div>
+  <div class="panel"><ul>
+    <li>绝大多数厂商的存储引擎、向量/图 schema、召回排序公式、衰减函数、冲突裁决、记忆删除与版本管理：<strong>未公开</strong>（Torq/Simbian/Prophet/Elastic/Google 为相对最细者）。</li>
+    <li>所有准确率/降噪/MTTR 数字：厂商宣称，无公开数据集与方法，未独立验证；国内第三方榜单文（微步等）疑似营销供稿，证据等级低。</li>
+    <li>7AI、Abnormal、Material 的官方记忆设计：未查到官方细节，仅第三方/竞对转述。</li>
+    <li>国内厂商分析师反馈回写、相似案件召回、误报抑制学习的具体机制：除天融信（标注微调）、日志易（误报回流调规则）有明确宣称外，其余未公开。</li>
+    <li>专利层面未做系统检索（Google 告警分组仅见产品页「专利技术」宣称）。</li>
+  </ul></div>
+</section>
+
+<footer>
+  <p><strong style="color:var(--ink)">来源与口径</strong></p>
+  <ul>
+    <li>调研日期 2026-12-28，基于公开资料检索与重点页面全文打开，未做登录后验证；「未公开/未查到」指公开渠道查不到，不推断为产品不存在该能力。</li>
+    <li>每家厂商的来源链接见上方两张全表，并逐条标注官方技术文档 / 官方宣称 / 第三方 / 营销。重点全文页：Torq Context Graph &amp; Memory、Simbian Context Lake、Dropzone Context Memory、Elastic AI Assistant Knowledge Base、阿里云 Agentic SOC 架构。</li>
+    <li>文中准确率、降噪率、闭环时间等数字除注明外均为厂商宣称、未独立验证，不作为选型依据；改造清单的优先级是基于单租户自研场景的判断，不是厂商共识。</li>
+  </ul>
+</footer>
+
+</div>
+<script>
+(function(){
+  var q=document.getElementById('q');
+  var chips=[].slice.call(document.querySelectorAll('.chips button'));
+  var active='all';
+  function apply(){
+    var term=(q.value||'').trim().toLowerCase();
+    [['intlTable','intlCount','intlEmpty',true],['cnTable','cnCount','cnEmpty',false]].forEach(function(cfg){
+      var rows=[].slice.call(document.querySelectorAll('#'+cfg[0]+' tbody tr'));
+      var shown=0;
+      rows.forEach(function(r){
+        var okCat=!cfg[3]||active==='all'||(r.getAttribute('data-cat')||'').split(' ').indexOf(active)>=0;
+        var okTerm=!term||r.textContent.toLowerCase().indexOf(term)>=0;
+        var show=okCat&&okTerm;
+        r.style.display=show?'':'none';
+        if(show)shown++;
+      });
+      document.getElementById(cfg[1]).textContent='显示 '+shown+' / '+rows.length+' 家';
+      document.getElementById(cfg[2]).style.display=shown?'none':'block';
+    });
+  }
+  q.addEventListener('input',apply);
+  chips.forEach(function(b){
+    b.addEventListener('click',function(){
+      active=b.getAttribute('data-filter');
+      chips.forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+      apply();
+    });
+  });
+  apply();
+
+  var btn=document.getElementById('copyBtn'),hint=document.getElementById('copyHint');
+  btn.addEventListener('click',function(){
+    var lines=['# xBrain 记忆层改造清单（参照 SOC 厂商调研，2026-12-28）',''];
+    document.querySelectorAll('#checklist .prio').forEach(function(p){
+      var badge=p.querySelector('.badge').textContent;
+      var head=p.querySelector('h3').textContent;
+      lines.push('## '+badge+' '+head,'');
+      var start=parseInt(p.querySelector('ol').getAttribute('start')||'1',10);
+      p.querySelectorAll('li').forEach(function(li,i){
+        var t=li.querySelector('.t').textContent;
+        var from=li.querySelector('.from').textContent;
+        var body=li.querySelector('p').textContent.replace(/\s+/g,' ').trim();
+        lines.push((start+i)+'. **'+t+'**（'+from+'）：'+body);
+      });
+      lines.push('');
+    });
+    var text=lines.join('\n');
+    function done(){hint.textContent='已复制，可粘贴到文档或发给同事。';}
+    function fallback(){
+      var ta=document.createElement('textarea');
+      ta.value=text;ta.style.position='fixed';ta.style.opacity='0';
+      document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy');done();}
+      catch(e){hint.textContent='复制失败，请长按选中清单文本手动复制。';}
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    }else{fallback();}
+  });
+})();
+</script>
+</body>
+</html>

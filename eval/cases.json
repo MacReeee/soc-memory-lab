@@ -1,0 +1,1946 @@
+{
+  "memories": [
+    {
+      "memory": {
+        "id": "m001",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-0 由备份进程 backup-0.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m001",
+        "text": "规则 rule-fp-0 由备份进程 backup-0.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-0"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a0",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-0.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m002",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-1 由备份进程 backup-1.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m002",
+        "text": "规则 rule-fp-1 由备份进程 backup-1.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-1"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a1",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-1.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m003",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-2 由备份进程 backup-2.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m003",
+        "text": "规则 rule-fp-2 由备份进程 backup-2.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-2"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a2",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-2.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m004",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-3 由备份进程 backup-3.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m004",
+        "text": "规则 rule-fp-3 由备份进程 backup-3.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-3"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a3",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-3.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m005",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-4 由备份进程 backup-4.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m005",
+        "text": "规则 rule-fp-4 由备份进程 backup-4.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-4"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a4",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-4.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m006",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-5 由备份进程 backup-5.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m006",
+        "text": "规则 rule-fp-5 由备份进程 backup-5.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-5"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a5",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-5.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m007",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-6 由备份进程 backup-6.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m007",
+        "text": "规则 rule-fp-6 由备份进程 backup-6.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-6"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a6",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-6.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m008",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-7 由备份进程 backup-7.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m008",
+        "text": "规则 rule-fp-7 由备份进程 backup-7.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-7"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a7",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-7.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m009",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-8 由备份进程 backup-8.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m009",
+        "text": "规则 rule-fp-8 由备份进程 backup-8.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-8"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a8",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-8.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m010",
+        "verdict": "false_positive",
+        "rationale": "规则 rule-fp-9 由备份进程 backup-9.exe 触发，已确认是夜间备份任务的正常行为。",
+        "source_case_id": "case-m010",
+        "text": "规则 rule-fp-9 由备份进程 backup-9.exe 触发，已确认是夜间备份任务的正常行为。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-9"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-a9",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-9.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m011",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.1 对主机 srv-b0 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m011",
+        "text": "攻击 IP 203.0.113.1 对主机 srv-b0 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.1",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b0",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-0"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m012",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.2 对主机 srv-b1 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m012",
+        "text": "攻击 IP 203.0.113.2 对主机 srv-b1 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.2",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b1",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-1"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m013",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.3 对主机 srv-b2 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m013",
+        "text": "攻击 IP 203.0.113.3 对主机 srv-b2 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.3",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b2",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-2"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m014",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.4 对主机 srv-b3 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m014",
+        "text": "攻击 IP 203.0.113.4 对主机 srv-b3 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.4",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b3",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-3"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m015",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.5 对主机 srv-b4 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m015",
+        "text": "攻击 IP 203.0.113.5 对主机 srv-b4 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.5",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b4",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-4"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m016",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.6 对主机 srv-b5 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m016",
+        "text": "攻击 IP 203.0.113.6 对主机 srv-b5 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.6",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b5",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-5"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m017",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.7 对主机 srv-b6 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m017",
+        "text": "攻击 IP 203.0.113.7 对主机 srv-b6 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.7",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b6",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-6"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m018",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.8 对主机 srv-b7 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m018",
+        "text": "攻击 IP 203.0.113.8 对主机 srv-b7 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.8",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b7",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-7"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m019",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.9 对主机 srv-b8 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m019",
+        "text": "攻击 IP 203.0.113.9 对主机 srv-b8 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.9",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b8",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-8"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m020",
+        "verdict": "malicious",
+        "rationale": "攻击 IP 203.0.113.10 对主机 srv-b9 的爆破已确认恶意并封禁。",
+        "source_case_id": "case-m020",
+        "text": "攻击 IP 203.0.113.10 对主机 srv-b9 的爆破已确认恶意并封禁。"
+      },
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.10",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-b9",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-9"
+        },
+        {
+          "type": "technique",
+          "value": "t1110"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m021",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c0 上 updater-0.exe 触发 rule-dual-0 是正常更新。",
+        "source_case_id": "case-m021",
+        "text": "主机 ws-c0 上 updater-0.exe 触发 rule-dual-0 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-0"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c0",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-0.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m022",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c0 上 dropper-0.exe 触发 rule-dual-0 是恶意投放。",
+        "source_case_id": "case-m022",
+        "text": "主机 ws-c0 上 dropper-0.exe 触发 rule-dual-0 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-0"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c0",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-0.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m023",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c1 上 updater-1.exe 触发 rule-dual-1 是正常更新。",
+        "source_case_id": "case-m023",
+        "text": "主机 ws-c1 上 updater-1.exe 触发 rule-dual-1 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-1"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c1",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-1.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m024",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c1 上 dropper-1.exe 触发 rule-dual-1 是恶意投放。",
+        "source_case_id": "case-m024",
+        "text": "主机 ws-c1 上 dropper-1.exe 触发 rule-dual-1 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-1"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c1",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-1.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m025",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c2 上 updater-2.exe 触发 rule-dual-2 是正常更新。",
+        "source_case_id": "case-m025",
+        "text": "主机 ws-c2 上 updater-2.exe 触发 rule-dual-2 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-2"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c2",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-2.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m026",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c2 上 dropper-2.exe 触发 rule-dual-2 是恶意投放。",
+        "source_case_id": "case-m026",
+        "text": "主机 ws-c2 上 dropper-2.exe 触发 rule-dual-2 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-2"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c2",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-2.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m027",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c3 上 updater-3.exe 触发 rule-dual-3 是正常更新。",
+        "source_case_id": "case-m027",
+        "text": "主机 ws-c3 上 updater-3.exe 触发 rule-dual-3 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-3"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c3",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-3.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m028",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c3 上 dropper-3.exe 触发 rule-dual-3 是恶意投放。",
+        "source_case_id": "case-m028",
+        "text": "主机 ws-c3 上 dropper-3.exe 触发 rule-dual-3 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-3"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c3",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-3.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m029",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c4 上 updater-4.exe 触发 rule-dual-4 是正常更新。",
+        "source_case_id": "case-m029",
+        "text": "主机 ws-c4 上 updater-4.exe 触发 rule-dual-4 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-4"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c4",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-4.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m030",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c4 上 dropper-4.exe 触发 rule-dual-4 是恶意投放。",
+        "source_case_id": "case-m030",
+        "text": "主机 ws-c4 上 dropper-4.exe 触发 rule-dual-4 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-4"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c4",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-4.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m031",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c5 上 updater-5.exe 触发 rule-dual-5 是正常更新。",
+        "source_case_id": "case-m031",
+        "text": "主机 ws-c5 上 updater-5.exe 触发 rule-dual-5 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-5"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c5",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-5.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m032",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c5 上 dropper-5.exe 触发 rule-dual-5 是恶意投放。",
+        "source_case_id": "case-m032",
+        "text": "主机 ws-c5 上 dropper-5.exe 触发 rule-dual-5 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-5"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c5",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-5.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m033",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c6 上 updater-6.exe 触发 rule-dual-6 是正常更新。",
+        "source_case_id": "case-m033",
+        "text": "主机 ws-c6 上 updater-6.exe 触发 rule-dual-6 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-6"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c6",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-6.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m034",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c6 上 dropper-6.exe 触发 rule-dual-6 是恶意投放。",
+        "source_case_id": "case-m034",
+        "text": "主机 ws-c6 上 dropper-6.exe 触发 rule-dual-6 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-6"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c6",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-6.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m035",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c7 上 updater-7.exe 触发 rule-dual-7 是正常更新。",
+        "source_case_id": "case-m035",
+        "text": "主机 ws-c7 上 updater-7.exe 触发 rule-dual-7 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-7"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c7",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-7.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m036",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c7 上 dropper-7.exe 触发 rule-dual-7 是恶意投放。",
+        "source_case_id": "case-m036",
+        "text": "主机 ws-c7 上 dropper-7.exe 触发 rule-dual-7 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-7"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c7",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-7.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m037",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c8 上 updater-8.exe 触发 rule-dual-8 是正常更新。",
+        "source_case_id": "case-m037",
+        "text": "主机 ws-c8 上 updater-8.exe 触发 rule-dual-8 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-8"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c8",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-8.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m038",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c8 上 dropper-8.exe 触发 rule-dual-8 是恶意投放。",
+        "source_case_id": "case-m038",
+        "text": "主机 ws-c8 上 dropper-8.exe 触发 rule-dual-8 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-8"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c8",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-8.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m039",
+        "verdict": "false_positive",
+        "rationale": "主机 ws-c9 上 updater-9.exe 触发 rule-dual-9 是正常更新。",
+        "source_case_id": "case-m039",
+        "text": "主机 ws-c9 上 updater-9.exe 触发 rule-dual-9 是正常更新。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-9"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c9",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "updater-9.exe"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m040",
+        "verdict": "malicious",
+        "rationale": "主机 ws-c9 上 dropper-9.exe 触发 rule-dual-9 是恶意投放。",
+        "source_case_id": "case-m040",
+        "text": "主机 ws-c9 上 dropper-9.exe 触发 rule-dual-9 是恶意投放。"
+      },
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-9"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c9",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-9.exe"
+        },
+        {
+          "type": "technique",
+          "value": "t1059"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m041",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-0.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m041",
+        "text": "域名 evil-c2-0.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-0.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m042",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-1.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m042",
+        "text": "域名 evil-c2-1.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-1.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m043",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-2.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m043",
+        "text": "域名 evil-c2-2.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-2.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m044",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-3.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m044",
+        "text": "域名 evil-c2-3.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-3.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m045",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-4.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m045",
+        "text": "域名 evil-c2-4.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-4.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m046",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-5.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m046",
+        "text": "域名 evil-c2-5.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-5.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m047",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-6.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m047",
+        "text": "域名 evil-c2-6.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-6.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m048",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-7.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m048",
+        "text": "域名 evil-c2-7.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-7.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m049",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-8.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m049",
+        "text": "域名 evil-c2-8.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-8.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    },
+    {
+      "memory": {
+        "id": "m050",
+        "verdict": "malicious",
+        "rationale": "域名 evil-c2-9.example.com 已确认是 C2 基础设施。",
+        "source_case_id": "case-m050",
+        "text": "域名 evil-c2-9.example.com 已确认是 C2 基础设施。"
+      },
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-9.example.com",
+          "role": "attacker"
+        },
+        {
+          "type": "technique",
+          "value": "t1071"
+        }
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "name": "same-rule-fp-0",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-0"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-0",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-0.exe"
+        }
+      ],
+      "expect_id": "m001"
+    },
+    {
+      "name": "same-rule-fp-1",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-1"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-1",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-1.exe"
+        }
+      ],
+      "expect_id": "m002"
+    },
+    {
+      "name": "same-rule-fp-2",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-2"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-2",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-2.exe"
+        }
+      ],
+      "expect_id": "m003"
+    },
+    {
+      "name": "same-rule-fp-3",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-3"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-3",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-3.exe"
+        }
+      ],
+      "expect_id": "m004"
+    },
+    {
+      "name": "same-rule-fp-4",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-4"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-4",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-4.exe"
+        }
+      ],
+      "expect_id": "m005"
+    },
+    {
+      "name": "same-rule-fp-5",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-5"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-5",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-5.exe"
+        }
+      ],
+      "expect_id": "m006"
+    },
+    {
+      "name": "same-rule-fp-6",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-6"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-6",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-6.exe"
+        }
+      ],
+      "expect_id": "m007"
+    },
+    {
+      "name": "same-rule-fp-7",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-7"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-7",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-7.exe"
+        }
+      ],
+      "expect_id": "m008"
+    },
+    {
+      "name": "same-rule-fp-8",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-8"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-8",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-8.exe"
+        }
+      ],
+      "expect_id": "m009"
+    },
+    {
+      "name": "same-rule-fp-9",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-fp-9"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-other-9",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "backup-9.exe"
+        }
+      ],
+      "expect_id": "m010"
+    },
+    {
+      "name": "same-ip-diff-host-0",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.1",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-0",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-0"
+        }
+      ],
+      "expect_id": "m011"
+    },
+    {
+      "name": "same-ip-diff-host-1",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.2",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-1",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-1"
+        }
+      ],
+      "expect_id": "m012"
+    },
+    {
+      "name": "same-ip-diff-host-2",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.3",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-2",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-2"
+        }
+      ],
+      "expect_id": "m013"
+    },
+    {
+      "name": "same-ip-diff-host-3",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.4",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-3",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-3"
+        }
+      ],
+      "expect_id": "m014"
+    },
+    {
+      "name": "same-ip-diff-host-4",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.5",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-4",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-4"
+        }
+      ],
+      "expect_id": "m015"
+    },
+    {
+      "name": "same-ip-diff-host-5",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.6",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-5",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-5"
+        }
+      ],
+      "expect_id": "m016"
+    },
+    {
+      "name": "same-ip-diff-host-6",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.7",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-6",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-6"
+        }
+      ],
+      "expect_id": "m017"
+    },
+    {
+      "name": "same-ip-diff-host-7",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.8",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-7",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-7"
+        }
+      ],
+      "expect_id": "m018"
+    },
+    {
+      "name": "same-ip-diff-host-8",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.9",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-8",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-8"
+        }
+      ],
+      "expect_id": "m019"
+    },
+    {
+      "name": "same-ip-diff-host-9",
+      "keys": [
+        {
+          "type": "ip",
+          "value": "203.0.113.10",
+          "role": "attacker"
+        },
+        {
+          "type": "hostname",
+          "value": "srv-other-9",
+          "role": "victim"
+        },
+        {
+          "type": "rule_id",
+          "value": "rule-brute-9"
+        }
+      ],
+      "expect_id": "m020"
+    },
+    {
+      "name": "conflict-by-process-0",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-0"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c0",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-0.exe"
+        }
+      ],
+      "expect_id": "m022"
+    },
+    {
+      "name": "conflict-by-process-1",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-1"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c1",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-1.exe"
+        }
+      ],
+      "expect_id": "m024"
+    },
+    {
+      "name": "conflict-by-process-2",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-2"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c2",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-2.exe"
+        }
+      ],
+      "expect_id": "m026"
+    },
+    {
+      "name": "conflict-by-process-3",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-3"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c3",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-3.exe"
+        }
+      ],
+      "expect_id": "m028"
+    },
+    {
+      "name": "conflict-by-process-4",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-4"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c4",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-4.exe"
+        }
+      ],
+      "expect_id": "m030"
+    },
+    {
+      "name": "conflict-by-process-5",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-5"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c5",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-5.exe"
+        }
+      ],
+      "expect_id": "m032"
+    },
+    {
+      "name": "conflict-by-process-6",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-6"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c6",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-6.exe"
+        }
+      ],
+      "expect_id": "m034"
+    },
+    {
+      "name": "conflict-by-process-7",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-7"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c7",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-7.exe"
+        }
+      ],
+      "expect_id": "m036"
+    },
+    {
+      "name": "conflict-by-process-8",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-8"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c8",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-8.exe"
+        }
+      ],
+      "expect_id": "m038"
+    },
+    {
+      "name": "conflict-by-process-9",
+      "keys": [
+        {
+          "type": "rule_id",
+          "value": "rule-dual-9"
+        },
+        {
+          "type": "hostname",
+          "value": "ws-c9",
+          "role": "victim"
+        },
+        {
+          "type": "process",
+          "value": "dropper-9.exe"
+        }
+      ],
+      "expect_id": "m040"
+    },
+    {
+      "name": "domain-one-char-off-0",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-0x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-1",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-1x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-2",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-2x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-3",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-3x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-4",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-4x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-5",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-5x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-6",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-6x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-7",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-7x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-8",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-8x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    },
+    {
+      "name": "domain-one-char-off-9",
+      "keys": [
+        {
+          "type": "domain",
+          "value": "evil-c2-9x.example.com",
+          "role": "attacker"
+        }
+      ],
+      "expect_id": ""
+    }
+  ]
+}

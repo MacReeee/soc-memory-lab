@@ -1,0 +1,14 @@
+# Go build artifacts
+/soc-memory-lab
+/server
+/eval-bin
+*.exe
+*.test
+*.out
+coverage.out
+
+# Local env / editor
+.env
+.idea/
+.vscode/
+.DS_Store
